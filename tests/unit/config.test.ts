@@ -6,13 +6,29 @@ describe('loadConfig', () => {
         expect(loadConfig({})).to.deep.equal({
             port: 5002,
             mongoUri: 'mongodb://127.0.0.1:27017',
+            mongoDb: 'CrosslyDb',
             jwtSecret: 'dev-only-insecure-secret-change-me',
         });
     });
 
-    it('reads the port, the Mongo address and the secret from the environment', () => {
-        const config = loadConfig({ PORT: '8080', MONGO_URI: 'mongodb://db:27017', AUTH_JWT_SECRET: 's3cret' });
-        expect(config).to.deep.equal({ port: 8080, mongoUri: 'mongodb://db:27017', jwtSecret: 's3cret' });
+    it('reads the port, the Mongo address and database, and the secret from the environment', () => {
+        const config = loadConfig({
+            PORT: '8080',
+            MONGO_URI: 'mongodb://db:27017',
+            MONGO_DB: 'preferences',
+            AUTH_JWT_SECRET: 's3cret',
+        });
+        expect(config).to.deep.equal({
+            port: 8080,
+            mongoUri: 'mongodb://db:27017',
+            mongoDb: 'preferences',
+            jwtSecret: 's3cret',
+        });
+    });
+
+    it('does not require the database name in production', () => {
+        const config = loadConfig({ NODE_ENV: 'production', MONGO_URI: 'mongodb://db:27017', AUTH_JWT_SECRET: 's3cret' });
+        expect(config.mongoDb).to.equal('CrosslyDb');
     });
 
     it('refuses to start in production without the secret and the Mongo address', () => {
