@@ -9,7 +9,7 @@ RUN npm ci
 COPY tsconfig.json tsconfig.build.json ./
 COPY contracts ./contracts
 COPY src ./src
-RUN npm run build:contracts && npm run compile
+RUN npm run compile
 RUN npm prune --omit=dev --ignore-scripts
 
 FROM node:26-alpine

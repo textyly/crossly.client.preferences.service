@@ -4,13 +4,13 @@
     ],
     "files.exclude": {
         "**/dist*": true,
-        "**/package*.json": true,
+        "**/package*.json": false,
         "**/node_modules": true,
         "**/tsconfig*.json": true,
         "**/.gitignore": true,
         "**/.github": true,
         "**/LICENSE": true,
-        "**/README*": true,
+        "**/README*": false,
         "**/*.js": true,
         "**/*.js.map": true,
         "**/*.log": true

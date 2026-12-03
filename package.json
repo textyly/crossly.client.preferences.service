@@ -6,15 +6,17 @@
   "main": "dist/app.js",
   "type": "module",
   "scripts": {
+    "precompile": "npm run build:contracts",
     "compile": "tsc --version && tsc -p tsconfig.build.json",
     "build:contracts": "tsc -p contracts/tsconfig.json",
-    "build": "npm i && npm run build:contracts && npm run compile",
+    "build": "npm i && npm run compile",
     "start": "npm run build && node dist/app.js",
+    "precompile:tests": "npm run build:contracts",
     "compile:tests": "tsc --version && tsc -p tsconfig.test.json",
     "build:tests": "npm run build && npm run compile:tests",
-    "test": "npm run build:tests && mocha 'dist-tests/tests/**/*.test.js'",
-    "test:unit": "npm run build:tests && mocha 'dist-tests/tests/unit/**/*.test.js'",
-    "test:integration": "npm run build:tests && mocha 'dist-tests/tests/integration/**/*.test.js'"
+    "test": "npm run build:tests && mocha \"dist-tests/tests/**/*.test.js\"",
+    "test:unit": "npm run build:tests && mocha \"dist-tests/tests/unit/**/*.test.js\"",
+    "test:integration": "npm run build:tests && mocha \"dist-tests/tests/integration/**/*.test.js\""
   },
   "repository": {
     "type": "git",
