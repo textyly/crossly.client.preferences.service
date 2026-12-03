@@ -1,14 +1,10 @@
 import { jwtVerify } from 'jose';
+import { loadConfig } from '../config.js';
 
 /** Session cookie name — MUST match the one set by crossly.client.auth.service. */
 export const SESSION_COOKIE = 'crossly_session';
 
-// Shared HS256 secret with the auth service. The default matches the auth
-// service's default so local dev works with zero configuration; override via
-// AUTH_JWT_SECRET in any real environment (the same value across all services).
-const secret = new TextEncoder().encode(
-    process.env.AUTH_JWT_SECRET ?? 'dev-only-insecure-secret-change-me',
-);
+const secret = new TextEncoder().encode(loadConfig().jwtSecret);
 
 /**
  * Verify a session JWT and return the caller's clientId (the token's subject).
