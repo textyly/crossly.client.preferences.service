@@ -31,7 +31,6 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run build:contracts
       - run: npm run compile:tests
       - run: npx mocha 'dist-tests/tests/**/*.test.js'
 
