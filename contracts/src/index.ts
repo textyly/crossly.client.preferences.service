@@ -31,3 +31,5 @@ export interface SaveClientPreferencesRequest {
     language?: string;
     settings?: Record<string, unknown>;
 }
+
+export type EditClientPreferencesRequest = SaveClientPreferencesRequest;
