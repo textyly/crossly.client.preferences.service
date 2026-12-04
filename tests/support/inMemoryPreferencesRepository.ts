@@ -1,5 +1,5 @@
 import type { ClientPreferences } from '@textyly/crossly-client-preferences-contracts';
-import type { IPreferencesRepository } from './types.js';
+import type { IPreferencesRepository } from '../../src/repository/types.js';
 
 export class InMemoryPreferencesRepository implements IPreferencesRepository {
     private readonly store: Map<string, ClientPreferences> = new Map();

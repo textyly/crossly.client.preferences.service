@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import { InMemoryPreferencesRepository } from '../../src/repository/preferencesRepository.js';
+import { InMemoryPreferencesRepository } from '../support/inMemoryPreferencesRepository.js';
 
 describe('InMemoryPreferencesRepository', () => {
     let repository: InMemoryPreferencesRepository;

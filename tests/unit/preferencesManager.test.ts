@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 import { PreferencesManager } from '../../src/managers/preferencesManager.js';
-import { InMemoryPreferencesRepository } from '../../src/repository/preferencesRepository.js';
+import { InMemoryPreferencesRepository } from '../support/inMemoryPreferencesRepository.js';
 
 describe('PreferencesManager', () => {
     let manager: PreferencesManager;

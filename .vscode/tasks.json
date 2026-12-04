@@ -16,12 +16,9 @@
             "label": "build:tests",
             "type": "shell",
             "command": "npm run build:tests",
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            },
+            "group": "build",
             "problemMatcher": [],
-            "detail": "Run the build script using npm."
+            "detail": "Build the service and the tests."
         },
         {
             "label": "compile:tests",

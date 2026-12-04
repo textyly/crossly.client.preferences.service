@@ -26,5 +26,3 @@ const app = createApp(
 app.listen(config.port, () => {
     console.log(`listening on port ${config.port}`);
 });
-
-export default app;

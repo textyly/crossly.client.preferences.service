@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import request from 'supertest';
 import { createApp } from '../../src/createApp.js';
 import type { ISessionVerifier, SessionCheck } from '../../src/auth/sessions.js';
-import { InMemoryPreferencesRepository } from '../../src/repository/preferencesRepository.js';
+import { InMemoryPreferencesRepository } from '../support/inMemoryPreferencesRepository.js';
 import type { IPreferencesRepository } from '../../src/repository/types.js';
 
 class StandInSessions implements ISessionVerifier {
