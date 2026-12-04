@@ -11,7 +11,7 @@ import type { IPreferencesRepository } from './repository/types.js';
  * repository, WITHOUT binding a port.
  *
  * The entry point (app.ts) and the integration tests share this factory so they
- * exercise the same wiring; only the injected repository differs (MongoDB at
+ * exercise the same wiring; only the injected repository differs (Postgres at
  * runtime, in-memory in tests).
  */
 export function createApp(repository: IPreferencesRepository, sessions: ISessionVerifier): Express {

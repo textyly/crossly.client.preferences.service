@@ -2,7 +2,7 @@ import type { ClientPreferences } from '@textyly/crossly-client-preferences-cont
 
 /**
  * Persistence boundary for client preferences.
- * Implementations may be in-memory, MongoDB, etc. — the rest of the service
+ * Implementations may be in-memory or Postgres — the rest of the service
  * depends only on this interface.
  */
 export interface IPreferencesRepository {

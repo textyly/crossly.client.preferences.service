@@ -5,7 +5,7 @@ import type { IPreferencesRepository } from './types.js';
  * In-memory implementation of {@link IPreferencesRepository}.
  *
  * State lives in a plain Map and is lost on restart. Used by the unit tests and
- * for running locally without a database; {@link MongoPreferencesRepository} is
+ * for running locally without a database; {@link PostgresPreferencesRepository} is
  * the durable implementation wired into the service at runtime. Values are cloned
  * on the way in and out so callers cannot mutate stored state by reference.
  */

@@ -1,19 +1,14 @@
 export type Config = {
     port: number;
-    mongoUri: string;
-    mongoDb: string;
+    databaseUrl: string;
     authUrl: string;
 };
 
+const developmentDatabaseUrl = 'postgres://preferences:preferences@127.0.0.1:5432/preferences';
+
 const developmentAuthUrl = 'http://localhost:5001';
 
-// 127.0.0.1, not "localhost": on Windows Node resolves localhost to IPv6 ::1
-// first, but a default mongod listens on IPv4 only.
-const developmentMongoUri = 'mongodb://127.0.0.1:27017';
-
-const defaultMongoDb = 'CrosslyDb';
-
-const requiredInProduction = ['AUTH_URL', 'MONGO_URI'];
+const requiredInProduction = ['AUTH_URL', 'DATABASE_URL'];
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     if (env.NODE_ENV === 'production') {
@@ -30,8 +25,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 
     return {
         port,
-        mongoUri: env.MONGO_URI ?? developmentMongoUri,
-        mongoDb: env.MONGO_DB ?? defaultMongoDb,
+        databaseUrl: env.DATABASE_URL ?? developmentDatabaseUrl,
         authUrl: env.AUTH_URL ?? developmentAuthUrl,
     };
 }

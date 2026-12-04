@@ -1,17 +1,19 @@
-import { MongoClient } from 'mongodb';
+import { join } from 'node:path';
+import pg from 'pg';
 import { AuthSessionVerifier } from './auth/sessions.js';
 import { loadConfig } from './config.js';
 import { createApp } from './createApp.js';
-import { MongoPreferencesRepository } from './repository/mongoPreferencesRepository.js';
+import { runMigrations } from './db/migrate.js';
+import { PostgresPreferencesRepository } from './repository/postgresPreferencesRepository.js';
 
-const { port, mongoUri, mongoDb, authUrl } = loadConfig();
+const { port, databaseUrl, authUrl } = loadConfig();
 
-// Entry point: connect to MongoDB, build the app via the shared factory, and listen.
-const client = new MongoClient(mongoUri);
-await client.connect();
+const pool = new pg.Pool({ connectionString: databaseUrl });
+for (const name of await runMigrations(pool, join(process.cwd(), 'migrations'))) {
+    console.log(`applied migration ${name}`);
+}
 
-const repository = new MongoPreferencesRepository(client, mongoDb);
-const app = createApp(repository, new AuthSessionVerifier(authUrl));
+const app = createApp(new PostgresPreferencesRepository(pool), new AuthSessionVerifier(authUrl));
 
 app.listen(port, () => {
     console.log(`crossly.client.preferences.service listening on port ${port}`);
