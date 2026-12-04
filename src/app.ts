@@ -6,17 +6,25 @@ import { createApp } from './createApp.js';
 import { runMigrations } from './db/migrate.js';
 import { PostgresPreferencesRepository } from './repository/postgresPreferencesRepository.js';
 
-const { port, databaseUrl, authUrl } = loadConfig(process.env);
+const config = loadConfig(process.env);
 
-const pool = new pg.Pool({ connectionString: databaseUrl, connectionTimeoutMillis: 5000, query_timeout: 5000 });
+const pool = new pg.Pool({
+    connectionString: config.databaseUrl,
+    connectionTimeoutMillis: config.databaseConnectTimeoutMs,
+    query_timeout: config.databaseQueryTimeoutMs,
+});
+
 for (const name of await runMigrations(pool, join(process.cwd(), 'migrations'))) {
     console.log(`applied migration ${name}`);
 }
 
-const app = createApp(new PostgresPreferencesRepository(pool), new AuthSessionVerifier(authUrl));
+const app = createApp(
+    new PostgresPreferencesRepository(pool),
+    new AuthSessionVerifier(config.authUrl, config.authTimeoutMs),
+);
 
-app.listen(port, () => {
-    console.log(`crossly.client.preferences.service listening on port ${port}`);
+app.listen(config.port, () => {
+    console.log(`listening on port ${config.port}`);
 });
 
 export default app;

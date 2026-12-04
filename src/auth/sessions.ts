@@ -9,17 +9,18 @@ export interface ISessionVerifier {
     verify(sessionId: string): Promise<SessionCheck>;
 }
 
-const timeoutMs = 2000;
-
 export class AuthSessionVerifier implements ISessionVerifier {
-    public constructor(private readonly authUrl: string) {}
+    public constructor(
+        private readonly authUrl: string,
+        private readonly timeoutMs: number,
+    ) {}
 
     public async verify(sessionId: string): Promise<SessionCheck> {
         let response: Response;
         try {
             response = await fetch(new URL('/api/v1/auth/validate', this.authUrl), {
                 headers: { cookie: `${SESSION_COOKIE}=${encodeURIComponent(sessionId)}` },
-                signal: AbortSignal.timeout(timeoutMs),
+                signal: AbortSignal.timeout(this.timeoutMs),
             });
         } catch {
             return { result: 'unavailable' };
