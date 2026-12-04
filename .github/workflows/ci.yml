@@ -98,6 +98,7 @@ jobs:
           for port in 8081 8082; do
             for _ in $(seq 1 60); do curl -fsS -o /dev/null "http://localhost:$port/health" && break; sleep 1; done
             curl -fsS "http://localhost:$port/health" | grep -q '"status":"ok"'
+            curl -fsS "http://localhost:$port/ready" | grep -q '"status":"ready"'
           done
 
           applied=$(docker exec postgres psql -U preferences -d preferences -tAc 'select count(*) from schema_migrations')
@@ -114,6 +115,20 @@ jobs:
 
           docker stop auth
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8081/api/v1/preferences -H "$session")" = 503
+
+          ready() { curl -s -o /dev/null -w '%{http_code}' http://localhost:8081/ready; }
+          restarts=$(docker inspect -f '{{.RestartCount}}' one)
+          docker stop postgres
+          for _ in $(seq 1 20); do test "$(ready)" = 503 && break; sleep 1; done
+          test "$(ready)" = 503
+          docker start postgres
+          for _ in $(seq 1 60); do test "$(ready)" = 200 && break; sleep 1; done
+          test "$(ready)" = 200
+          test "$(docker inspect -f '{{.RestartCount}}' one)" = "$restarts"
+
+          docker stop one
+          test "$(docker inspect -f '{{.State.ExitCode}}' one)" = 0
+          docker logs one | grep -q 'shutting down'
 
           docker rm -f one two auth postgres
 

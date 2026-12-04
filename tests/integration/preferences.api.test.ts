@@ -36,6 +36,12 @@ describe('preferences API', () => {
         expect(response.body).to.deep.equal({ status: 'ok' });
     });
 
+    it('answers /ready without a session when the database can be reached', async () => {
+        const response = await request(app).get('/ready');
+        expect(response.status).to.equal(200);
+        expect(response.body).to.deep.equal({ status: 'ready' });
+    });
+
     it('rejects requests without a session with 401', async () => {
         expect((await request(app).get(path)).status).to.equal(401);
         expect((await request(app).put(path).send({ theme: 'dark' })).status).to.equal(401);
@@ -109,6 +115,7 @@ describe('preferences API', () => {
             get: () => Promise.reject(new Error('storage down')),
             save: () => Promise.reject(new Error('storage down')),
             delete: () => Promise.reject(new Error('storage down')),
+            checkConnection: () => Promise.reject(new Error('storage down')),
         };
         const broken = createApp(failing, new StandInSessions());
         const originalError = console.error;
@@ -116,6 +123,7 @@ describe('preferences API', () => {
         try {
             expect((await request(broken).get(path).set('Cookie', sessionCookie('user-1'))).status).to.equal(500);
             expect((await request(broken).get('/health')).status).to.equal(200);
+            expect((await request(broken).get('/ready')).status).to.equal(503);
         } finally {
             console.error = originalError;
         }
