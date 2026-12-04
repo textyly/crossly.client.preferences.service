@@ -102,9 +102,9 @@ jobs:
           session='Cookie: crossly_session=smoke-session'
           json='Content-Type: application/json'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8081/api/v1/preferences)" = 401
-          curl -fsS -X PATCH http://localhost:8081/api/v1/preferences -H "$session" -H "$json" -d '{"theme":"dark"}' > /dev/null
+          curl -fsS -X PUT http://localhost:8081/api/v1/preferences -H "$session" -H "$json" -d '{"theme":"dark"}' > /dev/null
           curl -fsS http://localhost:8082/api/v1/preferences -H "$session" | grep -q '"theme":"dark"'
-          bad=$(curl -s -o /dev/null -w '%{http_code}' -X PATCH http://localhost:8081/api/v1/preferences -H "$session" -H "$json" -d '{"theme":"purple"}')
+          bad=$(curl -s -o /dev/null -w '%{http_code}' -X PUT http://localhost:8081/api/v1/preferences -H "$session" -H "$json" -d '{"theme":"purple"}')
           test "$bad" = 400
           test "$(docker exec one id -u)" != 0
 
