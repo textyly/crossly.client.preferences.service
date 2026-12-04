@@ -1,5 +1,6 @@
-import express, { type Express, type Request, type Response } from 'express';
+import express, { type Express } from 'express';
 import cookieParser from 'cookie-parser';
+import { HealthController } from './controllers/healthController.js';
 import { PreferencesController } from './controllers/preferencesController.js';
 import { PreferencesManager } from './managers/preferencesManager.js';
 import { requireClient } from './auth/requireClient.js';
@@ -13,9 +14,7 @@ export function createApp(repository: IPreferencesRepository, sessions: ISession
     app.use(express.json());
     app.use(cookieParser());
 
-    app.get('/health', (_req: Request, res: Response) => {
-        res.json({ status: 'ok' });
-    });
+    app.use(new HealthController(repository).router);
 
     const manager = new PreferencesManager(repository);
     const controller = new PreferencesController(manager);

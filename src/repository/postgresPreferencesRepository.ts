@@ -34,4 +34,8 @@ export class PostgresPreferencesRepository implements IPreferencesRepository {
         const result = await this.pool.query('DELETE FROM client_preferences WHERE client_id = $1', [clientId]);
         return (result.rowCount ?? 0) === 1;
     }
+
+    public async checkConnection(): Promise<void> {
+        await this.pool.query('SELECT 1');
+    }
 }

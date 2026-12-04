@@ -17,4 +17,6 @@ export class InMemoryPreferencesRepository implements IPreferencesRepository {
     public async delete(clientId: string): Promise<boolean> {
         return this.store.delete(clientId);
     }
+
+    public async checkConnection(): Promise<void> {}
 }
