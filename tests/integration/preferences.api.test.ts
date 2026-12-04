@@ -1,34 +1,34 @@
 import { expect } from 'chai';
 import request from 'supertest';
-import { SignJWT } from 'jose';
 import type {
     ClientPreferences,
     SaveClientPreferencesRequest,
 } from '@textyly/crossly-client-preferences-contracts';
 import { createApp } from '../../src/createApp.js';
+import type { ISessionVerifier, SessionCheck } from '../../src/auth/sessions.js';
 import { InMemoryPreferencesRepository } from '../../src/repository/preferencesRepository.js';
 
-// Integration tests drive the full HTTP stack (requireClient -> controller ->
-// manager -> repository) through supertest, using the in-memory repository so no
-// database is required. Identity is asserted via a session cookie carrying a JWT
-// minted with the shared dev secret — exactly what the auth service issues.
-const secret = new TextEncoder().encode('dev-only-insecure-secret-change-me');
+class StandInSessions implements ISessionVerifier {
+    public async verify(sessionId: string): Promise<SessionCheck> {
+        if (sessionId === 'auth-down') {
+            return { result: 'unavailable' };
+        }
+        if (sessionId.startsWith('session-of-')) {
+            return { result: 'client', clientId: sessionId.slice('session-of-'.length) };
+        }
+        return { result: 'invalid' };
+    }
+}
 
-async function sessionCookie(clientId: string): Promise<string> {
-    const token = await new SignJWT()
-        .setProtectedHeader({ alg: 'HS256' })
-        .setSubject(clientId)
-        .setIssuedAt()
-        .setExpirationTime('1h')
-        .sign(secret);
-    return `crossly_session=${token}`;
+function sessionCookie(clientId: string): string {
+    return `crossly_session=session-of-${clientId}`;
 }
 
 describe('preferences API (integration, cookie auth)', () => {
     let app: ReturnType<typeof createApp>;
 
     beforeEach(() => {
-        app = createApp(new InMemoryPreferencesRepository());
+        app = createApp(new InMemoryPreferencesRepository(), new StandInSessions());
     });
 
     it('GET /health returns ok (no auth required)', async () => {
@@ -47,7 +47,7 @@ describe('preferences API (integration, cookie auth)', () => {
     it('rejects an invalid/tampered session cookie (401)', async () => {
         const response = await request(app)
             .get('/api/v1/preferences')
-            .set('Cookie', 'crossly_session=not-a-jwt');
+            .set('Cookie', 'crossly_session=not-a-session');
         expect(response.status).to.equal(401);
     });
 
@@ -112,6 +112,11 @@ describe('preferences API (integration, cookie auth)', () => {
 
         const after = await request(app).get('/api/v1/preferences').set('Cookie', cookie);
         expect((after.body as ClientPreferences).theme).to.equal('system'); // back to defaults
+    });
+
+    it('answers 503 when sessions cannot be checked', async () => {
+        const response = await request(app).get('/api/v1/preferences').set('Cookie', 'crossly_session=auth-down');
+        expect(response.status).to.equal(503);
     });
 
     it('rejects DELETE with no session cookie (401)', async () => {

@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import { PreferencesController } from './controllers/preferencesController.js';
 import { PreferencesManager } from './managers/preferencesManager.js';
 import { requireClient } from './auth/requireClient.js';
+import type { ISessionVerifier } from './auth/sessions.js';
 import type { IPreferencesRepository } from './repository/types.js';
 
 /**
@@ -13,7 +14,7 @@ import type { IPreferencesRepository } from './repository/types.js';
  * exercise the same wiring; only the injected repository differs (MongoDB at
  * runtime, in-memory in tests).
  */
-export function createApp(repository: IPreferencesRepository): Express {
+export function createApp(repository: IPreferencesRepository, sessions: ISessionVerifier): Express {
     const app = express();
 
     app.use(express.json());
@@ -25,9 +26,7 @@ export function createApp(repository: IPreferencesRepository): Express {
 
     const manager = new PreferencesManager(repository);
     const controller = new PreferencesController(manager);
-    // requireClient verifies the session cookie and sets req.clientId for every
-    // /preferences route, so handlers only ever act on the caller's own data.
-    app.use('/api/v1/preferences', requireClient, controller.router);
+    app.use('/api/v1/preferences', requireClient(sessions), controller.router);
 
     return app;
 }

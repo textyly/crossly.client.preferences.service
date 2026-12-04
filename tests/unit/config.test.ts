@@ -7,43 +7,43 @@ describe('loadConfig', () => {
             port: 5002,
             mongoUri: 'mongodb://127.0.0.1:27017',
             mongoDb: 'CrosslyDb',
-            jwtSecret: 'dev-only-insecure-secret-change-me',
+            authUrl: 'http://localhost:5001',
         });
     });
 
-    it('reads the port, the Mongo address and database, and the secret from the environment', () => {
+    it('reads the port, the Mongo address and database, and the Auth address from the environment', () => {
         const config = loadConfig({
             PORT: '8080',
             MONGO_URI: 'mongodb://db:27017',
             MONGO_DB: 'preferences',
-            AUTH_JWT_SECRET: 's3cret',
+            AUTH_URL: 'http://auth:8080',
         });
         expect(config).to.deep.equal({
             port: 8080,
             mongoUri: 'mongodb://db:27017',
             mongoDb: 'preferences',
-            jwtSecret: 's3cret',
+            authUrl: 'http://auth:8080',
         });
     });
 
     it('does not require the database name in production', () => {
-        const config = loadConfig({ NODE_ENV: 'production', MONGO_URI: 'mongodb://db:27017', AUTH_JWT_SECRET: 's3cret' });
+        const config = loadConfig({ NODE_ENV: 'production', MONGO_URI: 'mongodb://db:27017', AUTH_URL: 'http://auth:8080' });
         expect(config.mongoDb).to.equal('CrosslyDb');
     });
 
-    it('refuses to start in production without the secret and the Mongo address', () => {
+    it('refuses to start in production without the Auth address and the Mongo address', () => {
         expect(() => loadConfig({ NODE_ENV: 'production' }))
-            .to.throw('Missing required environment variables: AUTH_JWT_SECRET, MONGO_URI');
+            .to.throw('Missing required environment variables: AUTH_URL, MONGO_URI');
     });
 
     it('names only what is missing in production', () => {
         expect(() => loadConfig({ NODE_ENV: 'production', MONGO_URI: 'mongodb://db:27017' }))
-            .to.throw('Missing required environment variables: AUTH_JWT_SECRET');
+            .to.throw('Missing required environment variables: AUTH_URL');
     });
 
     it('starts in production when everything is set', () => {
-        const config = loadConfig({ NODE_ENV: 'production', MONGO_URI: 'mongodb://db:27017', AUTH_JWT_SECRET: 's3cret' });
-        expect(config.jwtSecret).to.equal('s3cret');
+        const config = loadConfig({ NODE_ENV: 'production', MONGO_URI: 'mongodb://db:27017', AUTH_URL: 'http://auth:8080' });
+        expect(config.authUrl).to.equal('http://auth:8080');
     });
 
     it('rejects a port that is not a valid number', () => {
