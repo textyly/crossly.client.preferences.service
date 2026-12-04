@@ -22,5 +22,5 @@ COPY --from=build /app/dist ./dist
 COPY migrations ./migrations
 
 USER node
-EXPOSE 5002
+EXPOSE 8080
 CMD ["node", "--enable-source-maps", "dist/app.js"]

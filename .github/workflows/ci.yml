@@ -62,19 +62,56 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Smoke test the image
+        env:
+          AUTH_STAND_IN: >-
+            require('http').createServer((req, res) => {
+            const ok = (req.headers.cookie || '').includes('crossly_session=smoke-session');
+            res.writeHead(ok ? 200 : 401, { 'content-type': 'application/json' });
+            res.end(ok ? JSON.stringify({ clientId: 'smoke-client' }) : '{}');
+            }).listen(8080)
         run: |
           if docker run --rm crossly-preferences:smoke; then
-            echo "the image started in production without its secrets"
+            echo "the image started without its settings"
             exit 1
           fi
+
           docker network create smoke
-          docker run -d --name mongo --network smoke mongo:7
-          docker run -d --name service --network smoke -p 5002:5002             -e MONGO_URI=mongodb://mongo:27017 -e AUTH_JWT_SECRET=smoke-test-secret             crossly-preferences:smoke
-          for _ in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:5002/health && break; sleep 1; done
-          curl -fsS http://localhost:5002/health | grep -q '"status":"ok"'
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:5002/api/v1/preferences)" = 401
-          test "$(docker exec service id -u)" != 0
-          docker rm -f service mongo
+          docker run -d --name postgres --network smoke \
+            -e POSTGRES_USER=preferences -e POSTGRES_PASSWORD=smoke -e POSTGRES_DB=preferences \
+            postgres:19-alpine
+          docker run -d --name auth --network smoke node:26-alpine node -e "$AUTH_STAND_IN"
+
+          start() {
+            docker run -d --name "$1" --network smoke --restart on-failure -p "$2:8080" \
+              -e PORT=8080 \
+              -e DATABASE_URL=postgres://preferences:smoke@postgres:5432/preferences \
+              -e AUTH_URL=http://auth:8080 \
+              crossly-preferences:smoke
+          }
+          start one 8081
+          start two 8082
+
+          for port in 8081 8082; do
+            for _ in $(seq 1 60); do curl -fsS -o /dev/null "http://localhost:$port/health" && break; sleep 1; done
+            curl -fsS "http://localhost:$port/health" | grep -q '"status":"ok"'
+          done
+
+          applied=$(docker exec postgres psql -U preferences -d preferences -tAc 'select count(*) from schema_migrations')
+          test "$applied" = "$(find migrations -name '*.sql' | wc -l)"
+
+          session='Cookie: crossly_session=smoke-session'
+          json='Content-Type: application/json'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8081/api/v1/preferences)" = 401
+          curl -fsS -X PATCH http://localhost:8081/api/v1/preferences -H "$session" -H "$json" -d '{"theme":"dark"}' > /dev/null
+          curl -fsS http://localhost:8082/api/v1/preferences -H "$session" | grep -q '"theme":"dark"'
+          bad=$(curl -s -o /dev/null -w '%{http_code}' -X PATCH http://localhost:8081/api/v1/preferences -H "$session" -H "$json" -d '{"theme":"purple"}')
+          test "$bad" = 400
+          test "$(docker exec one id -u)" != 0
+
+          docker stop auth
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8081/api/v1/preferences -H "$session")" = 503
+
+          docker rm -f one two auth postgres
 
       - name: Log in to the container registry
         if: github.event_name == 'push'
