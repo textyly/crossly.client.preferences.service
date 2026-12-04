@@ -1,0 +1,20 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: crossly-preferences
+  labels:
+    app.kubernetes.io/name: crossly-preferences
+    app.kubernetes.io/component: preferences
+    app.kubernetes.io/part-of: crossly
+spec:
+  rules:
+    - host: crossly.localhost
+      http:
+        paths:
+          - path: /api/v1/preferences
+            pathType: Prefix
+            backend:
+              service:
+                name: crossly-preferences
+                port:
+                  name: http

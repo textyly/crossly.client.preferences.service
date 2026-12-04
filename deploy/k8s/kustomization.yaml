@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: crossly
+
+resources:
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+
+configMapGenerator:
+  - name: crossly-preferences
+    envs:
+      - config.env
+
+images:
+  - name: ghcr.io/textyly/crossly-preferences
+    newTag: main-b1ca41f-1796377402
