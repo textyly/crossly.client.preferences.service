@@ -28,9 +28,9 @@ describe('PreferencesManager', () => {
         expect(await manager.get('user-2')).to.deep.equal({ theme: 'system' });
     });
 
-    it('reset returns the client to the default', async () => {
+    it('delete returns the client to the default', async () => {
         await manager.save('user-1', { theme: 'dark' });
-        await manager.reset('user-1');
+        await manager.delete('user-1');
         expect(await manager.get('user-1')).to.deep.equal({ theme: 'system' });
     });
 });

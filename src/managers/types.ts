@@ -3,5 +3,5 @@ import type { ClientPreferences } from '@textyly/crossly-client-preferences-cont
 export interface IPreferencesManager {
     get(clientId: string): Promise<ClientPreferences>;
     save(clientId: string, preferences: ClientPreferences): Promise<ClientPreferences>;
-    reset(clientId: string): Promise<void>;
+    delete(clientId: string): Promise<void>;
 }

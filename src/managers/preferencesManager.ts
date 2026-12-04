@@ -15,7 +15,7 @@ export class PreferencesManager implements IPreferencesManager {
         return this.repository.save(clientId, { theme: preferences.theme });
     }
 
-    public async reset(clientId: string): Promise<void> {
+    public async delete(clientId: string): Promise<void> {
         await this.repository.delete(clientId);
     }
 }

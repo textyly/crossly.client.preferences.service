@@ -9,7 +9,7 @@ export class PreferencesController {
     public constructor(private readonly manager: IPreferencesManager) {
         this.router.get('/', this.get);
         this.router.put('/', validatePreferences, this.save);
-        this.router.delete('/', this.reset);
+        this.router.delete('/', this.delete);
     }
 
     private readonly get = async (req: Request, res: Response): Promise<void> => {
@@ -20,8 +20,8 @@ export class PreferencesController {
         res.json(await this.manager.save(req.clientId as string, req.body as ClientPreferences));
     };
 
-    private readonly reset = async (req: Request, res: Response): Promise<void> => {
-        await this.manager.reset(req.clientId as string);
+    private readonly delete = async (req: Request, res: Response): Promise<void> => {
+        await this.manager.delete(req.clientId as string);
         res.status(204).end();
     };
 }
