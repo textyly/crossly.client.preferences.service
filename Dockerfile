@@ -19,7 +19,8 @@ WORKDIR /app
 COPY package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
+COPY migrations ./migrations
 
 USER node
-EXPOSE 5002
+EXPOSE 8080
 CMD ["node", "--enable-source-maps", "dist/app.js"]

@@ -17,8 +17,6 @@ npm install @textyly/crossly-client-preferences-contracts
 ```ts
 import type {
     ClientPreferences,
-    SaveClientPreferencesRequest,
-    EditClientPreferencesRequest,
     Theme,
 } from '@textyly/crossly-client-preferences-contracts';
 ```

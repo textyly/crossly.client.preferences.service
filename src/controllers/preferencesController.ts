@@ -1,42 +1,27 @@
 import { Router, type Request, type Response } from 'express';
+import type { ClientPreferences } from '@textyly/crossly-client-preferences-contracts';
 import type { IPreferencesManager } from '../managers/types.js';
+import { validatePreferences } from '../validation/validatePreferences.js';
 
-/**
- * HTTP surface for the *caller's own* client preferences. Identity comes from the
- * verified session cookie (see requireClient → `req.clientId`), so there is no
- * clientId in the path or body — a client can only ever touch its own data.
- *
- * Mounted under `/preferences`:
- *   GET    /preferences -> read the caller's preferences (defaults if none saved)
- *   PATCH  /preferences -> partial update of the caller's preferences (merge)
- *   DELETE /preferences -> reset the caller's preferences to defaults
- */
 export class PreferencesController {
-    public readonly router: Router;
+    public readonly router: Router = Router();
 
     public constructor(private readonly manager: IPreferencesManager) {
-        this.router = Router();
-        this.registerRoutes();
-    }
-
-    private registerRoutes(): void {
         this.router.get('/', this.get);
-        this.router.patch('/', this.save);
-        this.router.delete('/', this.reset);
+        this.router.put('/', validatePreferences, this.save);
+        this.router.delete('/', this.delete);
     }
 
     private readonly get = async (req: Request, res: Response): Promise<void> => {
-        const preferences = await this.manager.get(req.clientId as string);
-        res.json(preferences);
+        res.json(await this.manager.get(req.clientId as string));
     };
 
     private readonly save = async (req: Request, res: Response): Promise<void> => {
-        const saved = await this.manager.save(req.clientId as string, req.body ?? {});
-        res.json(saved);
+        res.json(await this.manager.save(req.clientId as string, req.body as ClientPreferences));
     };
 
-    private readonly reset = async (req: Request, res: Response): Promise<void> => {
-        await this.manager.reset(req.clientId as string);
+    private readonly delete = async (req: Request, res: Response): Promise<void> => {
+        await this.manager.delete(req.clientId as string);
         res.status(204).end();
     };
 }

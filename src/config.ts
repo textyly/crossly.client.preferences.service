@@ -1,37 +1,41 @@
+export const settingNames = [
+    'PORT',
+    'DATABASE_URL',
+    'DATABASE_CONNECT_TIMEOUT_MS',
+    'DATABASE_QUERY_TIMEOUT_MS',
+    'AUTH_URL',
+    'AUTH_TIMEOUT_MS',
+] as const;
+
 export type Config = {
     port: number;
-    mongoUri: string;
-    mongoDb: string;
-    jwtSecret: string;
+    databaseUrl: string;
+    databaseConnectTimeoutMs: number;
+    databaseQueryTimeoutMs: number;
+    authUrl: string;
+    authTimeoutMs: number;
 };
 
-const developmentJwtSecret = 'dev-only-insecure-secret-change-me';
-
-// 127.0.0.1, not "localhost": on Windows Node resolves localhost to IPv6 ::1
-// first, but a default mongod listens on IPv4 only.
-const developmentMongoUri = 'mongodb://127.0.0.1:27017';
-
-const defaultMongoDb = 'CrosslyDb';
-
-const requiredInProduction = ['AUTH_JWT_SECRET', 'MONGO_URI'];
-
-export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-    if (env.NODE_ENV === 'production') {
-        const missing = requiredInProduction.filter((name) => !env[name]);
-        if (missing.length > 0) {
-            throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
-        }
+function wholeNumber(env: Record<string, string | undefined>, name: string, min: number, max: number): number {
+    const value = Number(env[name]);
+    if (!Number.isInteger(value) || value < min || value > max) {
+        throw new Error(`${name} must be a whole number from ${min} to ${max}, got "${env[name]}"`);
     }
+    return value;
+}
 
-    const port = Number(env.PORT ?? 5002);
-    if (!Number.isInteger(port) || port < 1 || port > 65535) {
-        throw new Error(`PORT must be a whole number from 1 to 65535, got "${env.PORT}"`);
+export function loadConfig(env: Record<string, string | undefined>): Config {
+    const missing = settingNames.filter((name) => !env[name]);
+    if (missing.length > 0) {
+        throw new Error(`Missing environment variables: ${missing.join(', ')}. They are listed in .env.example`);
     }
 
     return {
-        port,
-        mongoUri: env.MONGO_URI ?? developmentMongoUri,
-        mongoDb: env.MONGO_DB ?? defaultMongoDb,
-        jwtSecret: env.AUTH_JWT_SECRET ?? developmentJwtSecret,
+        port: wholeNumber(env, 'PORT', 1, 65535),
+        databaseUrl: env.DATABASE_URL as string,
+        databaseConnectTimeoutMs: wholeNumber(env, 'DATABASE_CONNECT_TIMEOUT_MS', 1, 600000),
+        databaseQueryTimeoutMs: wholeNumber(env, 'DATABASE_QUERY_TIMEOUT_MS', 1, 600000),
+        authUrl: env.AUTH_URL as string,
+        authTimeoutMs: wholeNumber(env, 'AUTH_TIMEOUT_MS', 1, 600000),
     };
 }

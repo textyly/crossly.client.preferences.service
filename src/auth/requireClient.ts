@@ -1,11 +1,7 @@
-import type { NextFunction, Request, Response } from 'express';
-import { SESSION_COOKIE, verifySession } from './session.js';
+import type { NextFunction, Request, RequestHandler, Response } from 'express';
+import { SESSION_COOKIE, type ISessionVerifier } from './sessions.js';
 
-// Attach the verified clientId to the Express request so route handlers can read
-// `req.clientId` after this middleware has run. (No guest flag — this service is
-// identity-agnostic; how the caller authenticated is the auth service's concern.)
 declare global {
-    // eslint-disable-next-line @typescript-eslint/no-namespace
     namespace Express {
         interface Request {
             clientId?: string;
@@ -13,27 +9,25 @@ declare global {
     }
 }
 
-/**
- * Require a valid session cookie. Verifies the JWT (shared secret with the auth
- * service) and attaches `req.clientId`; responds 401 if the cookie is missing or
- * invalid. Routes downstream scope all work to `req.clientId`, so a client can
- * only ever read/write its own data.
- */
-export async function requireClient(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-): Promise<void> {
-    const token = req.cookies?.[SESSION_COOKIE];
-    if (typeof token !== 'string' || token.length === 0) {
-        res.status(401).json({ error: 'no session' });
-        return;
-    }
+export function requireClient(sessions: ISessionVerifier): RequestHandler {
+    return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        const sessionId: unknown = req.cookies?.[SESSION_COOKIE];
+        if (typeof sessionId !== 'string' || sessionId.length === 0) {
+            res.status(401).json({ error: 'no session' });
+            return;
+        }
 
-    try {
-        req.clientId = await verifySession(token);
+        const check = await sessions.verify(sessionId);
+        if (check.result === 'invalid') {
+            res.status(401).json({ error: 'invalid or expired session' });
+            return;
+        }
+        if (check.result === 'unavailable') {
+            res.status(503).json({ error: 'sessions cannot be checked right now' });
+            return;
+        }
+
+        req.clientId = check.clientId;
         next();
-    } catch {
-        res.status(401).json({ error: 'invalid or expired session' });
-    }
+    };
 }
