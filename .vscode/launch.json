@@ -70,6 +70,7 @@
             "request": "launch",
             "name": "Debug App",
             "program": "${workspaceFolder}/dist/app.js",
+            "envFile": "${workspaceFolder}/.env",
             "runtimeArgs": [
                 "--enable-source-maps"
             ],

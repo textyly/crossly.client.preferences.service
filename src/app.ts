@@ -6,7 +6,7 @@ import { createApp } from './createApp.js';
 import { runMigrations } from './db/migrate.js';
 import { PostgresPreferencesRepository } from './repository/postgresPreferencesRepository.js';
 
-const { port, databaseUrl, authUrl } = loadConfig();
+const { port, databaseUrl, authUrl } = loadConfig(process.env);
 
 const pool = new pg.Pool({ connectionString: databaseUrl, connectionTimeoutMillis: 5000, query_timeout: 5000 });
 for (const name of await runMigrations(pool, join(process.cwd(), 'migrations'))) {

@@ -1,40 +1,54 @@
 import { expect } from 'chai';
-import { loadConfig } from '../../src/config.js';
+import { existsSync, readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
+import { loadConfig, settingNames } from '../../src/config.js';
+
+const complete = {
+    PORT: '8080',
+    DATABASE_URL: 'postgres://app:pw@db:5432/preferences',
+    AUTH_URL: 'http://auth:8080',
+};
+
+function namesIn(file: string): string[] {
+    return Object.keys(parseEnv(readFileSync(file, 'utf8'))).sort();
+}
 
 describe('loadConfig', () => {
-    it('uses development defaults when nothing is set', () => {
-        expect(loadConfig({})).to.deep.equal({
-            port: 5002,
-            databaseUrl: 'postgres://preferences:preferences@127.0.0.1:5432/preferences',
-            authUrl: 'http://localhost:5001',
-        });
-    });
-
-    it('reads the port, the database address and the Auth address from the environment', () => {
-        const config = loadConfig({
-            PORT: '8080',
-            DATABASE_URL: 'postgres://app:pw@db:5432/preferences',
-            AUTH_URL: 'http://auth:8080',
-        });
-        expect(config).to.deep.equal({
+    it('reads every setting from the environment', () => {
+        expect(loadConfig(complete)).to.deep.equal({
             port: 8080,
             databaseUrl: 'postgres://app:pw@db:5432/preferences',
             authUrl: 'http://auth:8080',
         });
     });
 
-    it('refuses to start in production without the Auth address and the database address', () => {
-        expect(() => loadConfig({ NODE_ENV: 'production' }))
-            .to.throw('Missing required environment variables: AUTH_URL, DATABASE_URL');
+    it('refuses to start when nothing is set, naming every missing setting', () => {
+        expect(() => loadConfig({})).to.throw('Missing environment variables: PORT, DATABASE_URL, AUTH_URL');
     });
 
-    it('names only what is missing in production', () => {
-        expect(() => loadConfig({ NODE_ENV: 'production', DATABASE_URL: 'postgres://db/preferences' }))
-            .to.throw('Missing required environment variables: AUTH_URL');
+    it('names only what is missing', () => {
+        expect(() => loadConfig({ ...complete, AUTH_URL: undefined })).to.throw('Missing environment variables: AUTH_URL.');
+    });
+
+    it('treats an empty value as missing', () => {
+        expect(() => loadConfig({ ...complete, DATABASE_URL: '' })).to.throw('Missing environment variables: DATABASE_URL.');
     });
 
     it('rejects a port that is not a valid number', () => {
-        expect(() => loadConfig({ PORT: 'abc' })).to.throw('PORT must be a whole number');
-        expect(() => loadConfig({ PORT: '70000' })).to.throw('PORT must be a whole number');
+        expect(() => loadConfig({ ...complete, PORT: 'abc' })).to.throw('PORT must be a whole number');
+        expect(() => loadConfig({ ...complete, PORT: '70000' })).to.throw('PORT must be a whole number');
+    });
+});
+
+describe('setting names', () => {
+    it('.env.example lists exactly the settings the code reads', () => {
+        expect(namesIn('.env.example')).to.deep.equal([...settingNames].sort());
+    });
+
+    it('deploy/k8s/config.env only uses settings the code reads', () => {
+        if (!existsSync('deploy/k8s/config.env')) {
+            return;
+        }
+        expect(settingNames).to.include.members(namesIn('deploy/k8s/config.env'));
     });
 });
