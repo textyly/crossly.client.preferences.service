@@ -8,7 +8,7 @@
         "**/node_modules": true,
         "**/tsconfig*.json": true,
         "**/.gitignore": true,
-        "**/.github": true,
+        "**/.github": false,
         "**/LICENSE": true,
         "**/README*": false,
         "**/*.js": true,
