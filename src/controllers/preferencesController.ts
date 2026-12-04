@@ -1,5 +1,7 @@
 import { Router, type Request, type Response } from 'express';
+import type { SaveClientPreferencesRequest } from '@textyly/crossly-client-preferences-contracts';
 import type { IPreferencesManager } from '../managers/types.js';
+import { validateSavePreferences } from '../validation/validateSavePreferences.js';
 
 /**
  * HTTP surface for the *caller's own* client preferences. Identity comes from the
@@ -21,7 +23,7 @@ export class PreferencesController {
 
     private registerRoutes(): void {
         this.router.get('/', this.get);
-        this.router.patch('/', this.save);
+        this.router.patch('/', validateSavePreferences, this.save);
         this.router.delete('/', this.reset);
     }
 
@@ -31,7 +33,7 @@ export class PreferencesController {
     };
 
     private readonly save = async (req: Request, res: Response): Promise<void> => {
-        const saved = await this.manager.save(req.clientId as string, req.body ?? {});
+        const saved = await this.manager.save(req.clientId as string, req.body as SaveClientPreferencesRequest);
         res.json(saved);
     };
 

@@ -8,7 +8,7 @@ import { PostgresPreferencesRepository } from './repository/postgresPreferencesR
 
 const { port, databaseUrl, authUrl } = loadConfig();
 
-const pool = new pg.Pool({ connectionString: databaseUrl });
+const pool = new pg.Pool({ connectionString: databaseUrl, connectionTimeoutMillis: 5000, query_timeout: 5000 });
 for (const name of await runMigrations(pool, join(process.cwd(), 'migrations'))) {
     console.log(`applied migration ${name}`);
 }

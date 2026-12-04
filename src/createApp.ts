@@ -1,4 +1,4 @@
-import express, { type Express, type Request, type Response } from 'express';
+import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import cookieParser from 'cookie-parser';
 import { PreferencesController } from './controllers/preferencesController.js';
 import { PreferencesManager } from './managers/preferencesManager.js';
@@ -27,6 +27,16 @@ export function createApp(repository: IPreferencesRepository, sessions: ISession
     const manager = new PreferencesManager(repository);
     const controller = new PreferencesController(manager);
     app.use('/api/v1/preferences', requireClient(sessions), controller.router);
+
+    app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+        const status = (error as { status?: unknown }).status;
+        if (typeof status === 'number' && status >= 400 && status < 500) {
+            res.status(status).json({ error: 'bad request' });
+            return;
+        }
+        console.error(error);
+        res.status(500).json({ error: 'internal error' });
+    });
 
     return app;
 }

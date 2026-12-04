@@ -7,6 +7,7 @@ import type {
 import { createApp } from '../../src/createApp.js';
 import type { ISessionVerifier, SessionCheck } from '../../src/auth/sessions.js';
 import { InMemoryPreferencesRepository } from '../../src/repository/preferencesRepository.js';
+import type { IPreferencesRepository } from '../../src/repository/types.js';
 
 class StandInSessions implements ISessionVerifier {
     public async verify(sessionId: string): Promise<SessionCheck> {
@@ -117,6 +118,59 @@ describe('preferences API (integration, cookie auth)', () => {
     it('answers 503 when sessions cannot be checked', async () => {
         const response = await request(app).get('/api/v1/preferences').set('Cookie', 'crossly_session=auth-down');
         expect(response.status).to.equal(503);
+    });
+
+    it('rejects an unknown theme with 400', async () => {
+        const response = await request(app)
+            .patch('/api/v1/preferences')
+            .set('Cookie', sessionCookie('user-1'))
+            .send({ theme: 'purple' });
+        expect(response.status).to.equal(400);
+        expect(response.body).to.deep.equal({ error: 'theme must be light, dark or system' });
+    });
+
+    it('rejects a save without a body with 400', async () => {
+        const response = await request(app).patch('/api/v1/preferences').set('Cookie', sessionCookie('user-1'));
+        expect(response.status).to.equal(400);
+        expect(response.body).to.deep.equal({ error: 'the body must be a JSON object' });
+    });
+
+    it('rejects settings that are not an object with 400', async () => {
+        const response = await request(app)
+            .patch('/api/v1/preferences')
+            .set('Cookie', sessionCookie('user-1'))
+            .send({ settings: null });
+        expect(response.status).to.equal(400);
+        expect(response.body).to.deep.equal({ error: 'settings must be an object' });
+    });
+
+    it('rejects a body that is not valid JSON with 400', async () => {
+        const response = await request(app)
+            .patch('/api/v1/preferences')
+            .set('Cookie', sessionCookie('user-1'))
+            .set('Content-Type', 'application/json')
+            .send('{not json');
+        expect(response.status).to.equal(400);
+    });
+
+    it('answers 500 when storage fails, and keeps serving', async () => {
+        const failing: IPreferencesRepository = {
+            save: () => Promise.reject(new Error('storage down')),
+            getById: () => Promise.reject(new Error('storage down')),
+            getAll: () => Promise.reject(new Error('storage down')),
+            edit: () => Promise.reject(new Error('storage down')),
+            delete: () => Promise.reject(new Error('storage down')),
+        };
+        const broken = createApp(failing, new StandInSessions());
+        const originalError = console.error;
+        console.error = () => {};
+        try {
+            const first = await request(broken).get('/api/v1/preferences').set('Cookie', sessionCookie('user-1'));
+            expect(first.status).to.equal(500);
+            expect((await request(broken).get('/health')).status).to.equal(200);
+        } finally {
+            console.error = originalError;
+        }
     });
 
     it('rejects DELETE with no session cookie (401)', async () => {
