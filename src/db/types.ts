@@ -9,6 +9,7 @@ export type DbConfig = {
 };
 
 export interface IDatabase {
-    start(): Promise<void>;
-    stop(): Promise<void>;
+    connect(): Promise<void>;
+    runMigrations(): Promise<void>;
+    disconnect(): Promise<void>;
 }

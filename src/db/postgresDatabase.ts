@@ -2,6 +2,7 @@ import pg from 'pg';
 import { join } from 'node:path';
 import { runMigrations } from './migrate.js';
 import { migrationsFolder } from './consts.js';
+import { MigrationFiles } from './migrationFiles.js';
 import type { DbConfig, IDatabase } from './types.js';
 
 export class PostgresDatabase implements IDatabase {
@@ -17,12 +18,20 @@ export class PostgresDatabase implements IDatabase {
         this.pool.on('error', this.logLostConnection.bind(this));
     }
 
-    public async start(): Promise<void> {
+    public async connect(): Promise<void> {
+        console.log(`connecting to database...`);
+
+        const client = await this.pool.connect();
+        client.release();
+    }
+
+    public async runMigrations(): Promise<void> {
         console.log(`applying migrations to database...`);
 
         const root = process.cwd();
-        const directory = join(root, migrationsFolder);
-        const applied = await runMigrations(this.pool, directory);
+        const folder = join(root, migrationsFolder);
+        const files = new MigrationFiles(folder);
+        const applied = await runMigrations(this.pool, files);
         for (const name of applied) {
             console.log(`applied migration ${name}`);
         }
@@ -30,7 +39,7 @@ export class PostgresDatabase implements IDatabase {
         console.log(`all migrations have been applied to database`);
     }
 
-    public async stop(): Promise<void> {
+    public async disconnect(): Promise<void> {
         console.log('closing db pool...');
         await this.pool.end();
     }

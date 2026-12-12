@@ -7,6 +7,7 @@ import { runMigrations } from '../../src/db/migrate.js';
 import type { TestDatabase } from '../support/types.js';
 import { migrationsFolder } from '../../src/db/consts.js';
 import { darkTheme, lightTheme } from '../support/consts.js';
+import { MigrationFiles } from '../../src/db/migrationFiles.js';
 import { checkViolation, unreachableDatabaseUrl } from './consts.js';
 import { StorageUnavailable } from '../../src/errors/storageUnavailable.js';
 import { createPool, createTestDatabase } from '../support/testDatabase.js';
@@ -23,7 +24,8 @@ describe('PostgresPreferencesRepository', () => {
         pool = createPool(database.url);
         const root = process.cwd();
         const directory = join(root, migrationsFolder);
-        await runMigrations(pool, directory);
+        const files = new MigrationFiles(directory);
+        await runMigrations(pool, files);
         repository = new PostgresPreferencesRepository(pool);
     });
 

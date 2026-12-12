@@ -1,8 +1,9 @@
 import type { DbConfig } from '../db/types.js';
+import type { ServerConfig } from '../types.js';
 import type { AuthConfig } from '../auth/types.js';
 
 export type Config = {
-    port: number;
+    server: ServerConfig;
     db: DbConfig;
     auth: AuthConfig;
 };

@@ -7,6 +7,7 @@ import * as queries from './queries.js';
 import { runMigrations } from '../../src/db/migrate.js';
 import type { TestDatabase } from '../support/types.js';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { MigrationFiles } from '../../src/db/migrationFiles.js';
 import { createPool, createTestDatabase } from '../support/testDatabase.js';
 
 describe('runMigrations', () => {
@@ -23,6 +24,11 @@ describe('runMigrations', () => {
     async function migration(name: string, sql: string): Promise<void> {
         const path = join(directory, name);
         await writeFile(path, sql);
+    }
+
+    function migrate(pool: pg.Pool): Promise<string[]> {
+        const files = new MigrationFiles(directory);
+        return runMigrations(pool, files);
     }
 
     async function ledger(pool: pg.Pool): Promise<string[]> {
@@ -51,7 +57,7 @@ describe('runMigrations', () => {
         await migration('notes.txt', 'not a migration');
         const pool = newPool();
 
-        const applied = await runMigrations(pool, directory);
+        const applied = await migrate(pool);
 
         const expectedFiles = ['0001-first.sql', '0002-second.sql', '0010-tenth.sql'];
         const expectedSteps = ['second', 'tenth'];
@@ -66,9 +72,9 @@ describe('runMigrations', () => {
     it('applies nothing on a second run', async () => {
         await migration('0001-first.sql', 'CREATE TABLE things (id INT);');
         const pool = newPool();
-        await runMigrations(pool, directory);
+        await migrate(pool);
 
-        const applied = await runMigrations(pool, directory);
+        const applied = await migrate(pool);
 
         const recorded = await ledger(pool);
         const nothing: string[] = [];
@@ -83,7 +89,7 @@ describe('runMigrations', () => {
         const instances = [1, 2, 3, 4, 5];
         const startInstance = () => {
             const pool = newPool();
-            return runMigrations(pool, directory);
+            return migrate(pool);
         };
         const running = instances.map(startInstance);
 
@@ -102,7 +108,7 @@ describe('runMigrations', () => {
         await migration('0002-broken.sql', 'CREATE TABLE half (id INT); SELECT * FROM missing_table;');
         const pool = newPool();
 
-        const failure = await runMigrations(pool, directory).catch((error: unknown) => error);
+        const failure = await migrate(pool).catch((error: unknown) => error);
 
         const recorded = await ledger(pool);
         const expected = ['0001-first.sql'];
@@ -116,7 +122,7 @@ describe('runMigrations', () => {
         await migration('0001-unrecordable.sql', queries.refuseLedgerRows);
         const pool = newPool();
 
-        await runMigrations(pool, directory).catch(() => undefined);
+        await migrate(pool).catch(() => undefined);
 
         const recorded = await ledger(pool);
         const nothing: string[] = [];
@@ -129,11 +135,11 @@ describe('runMigrations', () => {
         await migration('0001-first.sql', 'CREATE TABLE first (id INT);');
         await migration('0002-second.sql', 'SELECT * FROM missing_table;');
         const failing = newPool();
-        await runMigrations(failing, directory).catch(() => undefined);
+        await migrate(failing).catch(() => undefined);
         await migration('0002-second.sql', 'CREATE TABLE second (id INT);');
         const other = newPool();
 
-        const applied = await runMigrations(other, directory);
+        const applied = await migrate(other);
 
         const recorded = await ledger(failing);
         const expectedApplied = ['0002-second.sql'];

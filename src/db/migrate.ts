@@ -1,53 +1,49 @@
-import { join } from 'node:path';
 import * as queries from './queries.js';
 import type { Pool, PoolClient } from 'pg';
 import { migrationLockKey } from './consts.js';
 import type { AppliedMigration } from './types.js';
-import { readdir, readFile } from 'node:fs/promises';
+import type { MigrationFiles } from './migrationFiles.js';
 
-export async function runMigrations(pool: Pool, directory: string): Promise<string[]> {
+export async function runMigrations(pool: Pool, files: MigrationFiles): Promise<string[]> {
     const client = await pool.connect();
     try {
-        return await migrateWithLock(client, directory);
+        return await migrateWithLock(client, files);
     } finally {
         client.release();
     }
 }
 
-async function migrateWithLock(client: PoolClient, directory: string): Promise<string[]> {
+async function migrateWithLock(client: PoolClient, files: MigrationFiles): Promise<string[]> {
     const lock = [migrationLockKey];
     await client.query(queries.lockMigrations, lock);
     try {
-        return await applyPending(client, directory);
+        return await applyPending(client, files);
     } finally {
         await client.query(queries.unlockMigrations, lock);
     }
 }
 
-async function applyPending(client: PoolClient, directory: string): Promise<string[]> {
-    const pending = await findPending(client, directory);
+async function applyPending(client: PoolClient, files: MigrationFiles): Promise<string[]> {
+    const pending = await findPending(client, files);
     for (const file of pending) {
-        await applyFile(client, directory, file);
+        await applyFile(client, files, file);
     }
 
     return pending;
 }
 
-async function findPending(client: PoolClient, directory: string): Promise<string[]> {
+async function findPending(client: PoolClient, files: MigrationFiles): Promise<string[]> {
     await client.query(queries.createLedger);
     const { rows } = await client.query<AppliedMigration>(queries.selectApplied);
     const names = rows.map((row) => row.name);
     const applied = new Set(names);
 
-    const entries = await readdir(directory);
-    const files = entries.filter((entry) => entry.endsWith('.sql')).sort();
-
-    return files.filter((file) => !applied.has(file));
+    const available = await files.list();
+    return available.filter((file) => !applied.has(file));
 }
 
-async function applyFile(client: PoolClient, directory: string, file: string): Promise<void> {
-    const path = join(directory, file);
-    const sql = await readFile(path, 'utf8');
+async function applyFile(client: PoolClient, files: MigrationFiles, file: string): Promise<void> {
+    const sql = await files.read(file);
 
     await client.query(queries.beginTransaction);
     try {

@@ -23,7 +23,8 @@ describe('loadConfig', () => {
             url: complete.AUTH_URL,
             timeoutMs: Number(complete.AUTH_TIMEOUT_MS),
         };
-        const expected = { port: Number(complete.PORT), db, auth };
+        const server = { port: Number(complete.PORT) };
+        const expected = { server, db, auth };
         expect(config).to.deep.equal(expected);
     });
 
