@@ -1,4 +1,5 @@
 import type { DbConfig } from '../db/types.js';
+import type { ServerConfig } from '../types.js';
 import type { AuthConfig } from '../auth/types.js';
 import type { Config, Environment, Range } from './types.js';
 import { portRange, settingNames, timeoutMsRange } from './consts.js';
@@ -20,8 +21,10 @@ export function loadConfig(env: Environment): Config {
         url: env.AUTH_URL as string,
         timeoutMs: wholeNumber(env, 'AUTH_TIMEOUT_MS', timeoutMsRange),
     };
-    const port = wholeNumber(env, 'PORT', portRange);
-    const config: Config = { port, db, auth };
+    const server: ServerConfig = {
+        port: wholeNumber(env, 'PORT', portRange),
+    };
+    const config: Config = { server, db, auth };
 
     return config;
 }

@@ -19,19 +19,32 @@ describe('PostgresDatabase', () => {
         await testDatabase.drop();
     });
 
-    it('applies the migrations when started', async () => {
-        await database.start();
+    it('applies the migrations once connected', async () => {
+        await database.connect();
+        await database.runMigrations();
         const { rows } = await database.pool.query(queries.selectLedger);
-        await database.stop();
+        await database.disconnect();
 
         expect(rows).to.not.be.empty;
     });
 
-    it('refuses queries after it is stopped', async () => {
-        await database.start();
-        await database.stop();
+    it('refuses queries after it is disconnected', async () => {
+        await database.connect();
+        await database.disconnect();
 
         const failure = await database.pool.query(queries.selectLedger).catch((error: unknown) => error);
+
+        expect(failure).to.be.instanceOf(Error);
+    });
+
+    it('fails to connect when the database cannot be reached', async () => {
+        const url = consts.unreachableDatabaseUrl;
+        const config = { url, ...consts.databaseTimeouts };
+        const unreachable = new PostgresDatabase(config);
+
+        const failure = await unreachable.connect().catch((error: unknown) => error);
+        await unreachable.disconnect();
+        await database.disconnect();
 
         expect(failure).to.be.instanceOf(Error);
     });

@@ -41,8 +41,8 @@ The `# syntax=` line in the `Dockerfile` and the version labels next to pinned a
 One import per line, the shortest line first. Import from a file only once; when the list of names gets long, take the file as one name: `import * as queries from './queries.js';`.
 
 ```ts
+import { HttpServer } from './httpServer.js';
 import { loadConfig } from './config/loadConfig.js';
-import { handleShutdown } from './handleShutdown.js';
 import { PostgresDatabase } from './db/postgresDatabase.js';
 ```
 

@@ -1,5 +1,9 @@
 import type { Config } from '../../src/config/types.js';
 
+export const temporaryFolderPrefix = 'migration-files-';
+
+export const removeFolder = { recursive: true, force: true };
+
 export const envExamplePath = '.env.example';
 
 export const configEnvPath = 'deploy/config.env';
@@ -11,7 +15,7 @@ export const markdownLink = /\]\(([^)\s]+)\)/g;
 export const externalLink = /^([a-z]+:|#)/i;
 
 export const sampleConfig: Config = {
-    port: 8080,
+    server: { port: 8080 },
     db: {
         url: 'postgres://app:pw@db:5432/preferences',
         connectTimeoutMs: 5000,

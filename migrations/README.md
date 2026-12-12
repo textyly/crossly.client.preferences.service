@@ -1,6 +1,6 @@
 # Database migrations
 
-The files here build the database schema. The service applies the missing ones when it starts, before it listens. The runner is [`../src/db/migrate.ts`](../src/db/migrate.ts).
+The files here build the database schema. The service applies the missing ones when it starts, before it listens. [`../src/db/migrationFiles.ts`](../src/db/migrationFiles.ts) finds them and [`../src/db/migrate.ts`](../src/db/migrate.ts) applies them.
 
 - Files ending in `.sql` are applied in name order, so each name starts with the next number: `0002-what-it-does.sql`.
 - Each file runs in one transaction, together with the row that records it in `schema_migrations`. If it fails, nothing of it stays and the service does not start.
