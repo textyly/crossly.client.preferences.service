@@ -1,0 +1,36 @@
+name: crossly-preferences
+
+services:
+  preferences-database:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: preferences
+      POSTGRES_PASSWORD: preferences
+      POSTGRES_DB: preferences
+    ports:
+      - "127.0.0.1:25002:5432"
+    volumes:
+      - preferences-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "preferences"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+  test-database:
+    image: postgres:19-alpine
+    profiles: ["tests"]
+    environment:
+      POSTGRES_PASSWORD: test
+    ports:
+      - "127.0.0.1:25102:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  preferences-data:

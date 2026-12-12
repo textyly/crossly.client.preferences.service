@@ -1,50 +1,40 @@
 # Tests
 
-Mocha and chai. The tests are compiled first, and every command below does that for you.
+Mocha and chai.
 
-| Folder | What it covers | Needs |
-|---|---|---|
-| `unit/` | one class or function at a time, that the setting names agree across the files that list them, and that the links in the documentation work | nothing |
-| `integration/` | the HTTP API, with stand-ins for the database and for Auth | nothing |
-| `db/` | the migration runner and the SQL, against a real Postgres | a Postgres server |
-| `support/` | the stand-ins and helpers the tests share | |
+| Kind | Folder | What it covers | Needs | Command |
+|---|---|---|---|---|
+| Unit | `unit/` | one class or function at a time, that the setting names agree across the files that list them, and that the links in the documentation work | nothing | `npm run test:unit` |
+| Integration | `integration/` | the HTTP API, with stand-ins for the database and for Auth | nothing | `npm run test:integration` |
+| Database | `db/` | the migration runner and the SQL, against a real Postgres | Docker running | `npm run test:db` |
+| Smoke | in [`../.github/workflows/`](../.github/workflows/README.md) | the built image, started and called | GitHub | runs on every pull request |
 
-```
-npm test
-npm run test:unit
-npm run test:integration
-npm run test:db
-```
+To compile everything without running it, see "Build it first" in [`../README.md`](../README.md).
 
-`npm test` runs `unit/` and `integration/`.
+`support/` holds the stand-ins and helpers the tests share. `npm test` runs the unit and integration tests.
 
 ## Database tests
 
-Start a throwaway Postgres:
+`npm run test:db` starts the `test-database` from [`../compose.yaml`](../compose.yaml) and reads its address from `.env.test`. The database keeps nothing: every test creates its own and drops it afterwards.
 
-```
-docker run -d --rm --name crossly-preferences-test-db -p 5433:5432 -e POSTGRES_PASSWORD=test postgres:19-alpine
-```
+To use another Postgres server, set `TEST_DATABASE_URL`. Its user must be allowed to create databases. A value in your shell wins over `.env.test`.
 
-Then point the tests at it. In PowerShell:
+## Debugging in VS Code
 
-```
-$env:TEST_DATABASE_URL='postgres://postgres:test@localhost:5433/postgres'; npm run test:db
-```
+Choose one in **Run and Debug** and press **F5**. Each installs the packages and compiles first, and there is no time limit while you stop at breakpoints.
 
-In bash:
+| Configuration | Runs | Starts the test database |
+|---|---|---|
+| Debug Unit Tests | `unit/` | no |
+| Debug Integration Tests | `integration/` | no |
+| Debug Database Tests | `db/` | yes |
+| Debug All Tests | all of them | yes |
+| Debug Current Test File | the test file that is open | yes |
 
-```
-TEST_DATABASE_URL=postgres://postgres:test@localhost:5433/postgres npm run test:db
-```
+To run a single test, change its `it(` to `it.only(` while you work.
 
-Every test creates its own database and drops it afterwards, so the user in the URL must be allowed to create databases.
-
-## Debugging
-
-VS Code has launch configurations for the current test file and for all tests. "All tests" includes `db/`, so it needs `TEST_DATABASE_URL` too.
+Some Auth tests check a time limit of their own, set in `unit/consts.ts`. Raise it for a moment if you stop inside one.
 
 ## Rules for this folder
 
 - A test never depends on what another test left behind.
-- The built image is not tested here: the smoke test in [`../.github/workflows/`](../.github/workflows/README.md) starts it and calls it.

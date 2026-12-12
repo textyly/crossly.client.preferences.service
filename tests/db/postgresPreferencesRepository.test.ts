@@ -9,12 +9,10 @@ import { migrationsFolder } from '../../src/db/consts.js';
 import { darkTheme, lightTheme } from '../support/consts.js';
 import { createPool, createTestDatabase } from '../support/testDatabase.js';
 import type { ClientPreferences } from '@textyly/crossly-client-preferences-contracts';
-import { checkViolation, databaseTestTimeoutMs, unreachableDatabaseUrl } from './consts.js';
+import { checkViolation, unreachableDatabaseUrl } from './consts.js';
 import { PostgresPreferencesRepository } from '../../src/repository/postgresPreferencesRepository.js';
 
-describe('PostgresPreferencesRepository', function () {
-    this.timeout(databaseTestTimeoutMs);
-
+describe('PostgresPreferencesRepository', () => {
     let database: TestDatabase;
     let pool: pg.Pool;
     let repository: PostgresPreferencesRepository;

@@ -2,33 +2,42 @@
     "version": "2.0.0",
     "tasks": [
         {
+            "label": "setup",
+            "type": "shell",
+            "command": "npm run setup",
+            "problemMatcher": [],
+            "detail": "Create .env when it is missing, start the database and build."
+        },
+        {
             "label": "build",
             "type": "shell",
-            "command": "npm run build",
+            "command": "npm run build:all",
             "group": {
                 "kind": "build",
                 "isDefault": true
             },
-            "problemMatcher": [],
-            "detail": "Run the build script using npm."
-        },
-        {
-            "label": "build:tests",
-            "type": "shell",
-            "command": "npm run build:tests",
-            "group": "build",
-            "problemMatcher": [],
-            "detail": "Build the service and the tests."
-        },
-        {
-            "label": "compile:tests",
-            "type": "shell",
-            "command": "npm run compile:tests",
-            "group": "build",
             "problemMatcher": [
                 "$tsc"
             ],
-            "detail": "Fast: recompile the unit tests (and imported source) for debugging."
+            "detail": "Install packages and compile the service, the contracts and the tests."
+        },
+        {
+            "label": "setup tests",
+            "type": "shell",
+            "command": "npm run setup:tests",
+            "problemMatcher": [
+                "$tsc"
+            ],
+            "detail": "Install packages and compile the tests."
+        },
+        {
+            "label": "setup database tests",
+            "type": "shell",
+            "command": "npm run setup:database-tests",
+            "problemMatcher": [
+                "$tsc"
+            ],
+            "detail": "Start the test database, install packages and compile the tests."
         }
     ]
 }

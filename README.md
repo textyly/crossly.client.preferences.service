@@ -4,22 +4,35 @@ Stores the UI preferences of each Crossly user, and serves them over HTTP. It is
 
 It keeps them in its own Postgres database. It does not sign users in: it asks the Crossly Auth service who a request belongs to.
 
+## Build it first
+
+After cloning, open this folder itself in VS Code (not a folder above it) and press **Ctrl+Shift+B**. In a terminal it is:
+
+```
+npm run build:all
+```
+
+It installs the packages and compiles the service, the contracts and the tests, so type errors show in the **Problems** panel. It needs Node 22.12 or newer, not Docker. If VS Code still underlines imports afterwards, run **Developer: Reload Window**.
+
 ## Run it
 
-You need Node 26 and a Postgres database. This starts one in Docker:
+You also need Docker running.
 
 ```
-docker run -d --name crossly-preferences-db -p 5432:5432 -e POSTGRES_USER=preferences -e POSTGRES_PASSWORD=preferences -e POSTGRES_DB=preferences postgres:19-alpine
-```
-
-Then copy `.env.example` to `.env` and start the service:
-
-```
-cp .env.example .env
 npm start
 ```
 
-`http://localhost:5002/health` answers when it is up. Reading or saving preferences also needs the Auth service; without it those requests are refused.
+In VS Code, press **F5** instead. F5 runs the configuration selected in the **Run and Debug** panel, so choose "Debug App" there if another one is selected. Breakpoints work in the `.ts` files.
+
+Both do these first, by themselves:
+
+- copy `.env.example` to `.env`, unless you already have a `.env`
+- start what the service needs from `compose.yaml`: today its database, on port 25002
+- install the packages and build
+
+`http://localhost:5002/health` answers when the service is up. Reading or saving preferences also needs the Auth service, see [`src/controllers/`](src/controllers/README.md).
+
+To stop what was started, run `docker compose stop`. To delete it with its data, run `docker compose down -v`.
 
 ## Settings
 
@@ -27,7 +40,7 @@ Everything that can be configured comes from environment variables. Change the v
 
 | Values for | Where |
 |---|---|
-| your machine | `.env`, copied from [`.env.example`](.env.example) |
+| your machine | `.env`, created from [`.env.example`](.env.example) on the first start |
 | production | [`deploy/config.env`](deploy/config.env), plus a Secret for what is private ([`deploy/`](deploy/README.md)) |
 
 CI starts the service with the production values, so it needs no values of its own for a new setting. How settings are read, and every place that supplies them, is in [`src/config/`](src/config/README.md). To add one, see [CONTRIBUTING.md](CONTRIBUTING.md).
