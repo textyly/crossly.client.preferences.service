@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import request from 'supertest';
 import { createApp } from '../../src/createApp.js';
-import type { ISessionVerifier, SessionCheck } from '../../src/auth/sessions.js';
+import type { ISessionVerifier, SessionCheck } from '../../src/auth/types.js';
 import { InMemoryPreferencesRepository } from '../support/inMemoryPreferencesRepository.js';
 import type { IPreferencesRepository } from '../../src/repository/types.js';
 
@@ -56,10 +56,10 @@ describe('preferences API', () => {
         expect((await request(app).get(path).set('Cookie', 'crossly_session=auth-down')).status).to.equal(503);
     });
 
-    it('returns the default theme when nothing is saved', async () => {
+    it('answers 404 when nothing is saved', async () => {
         const response = await request(app).get(path).set('Cookie', sessionCookie('user-1'));
-        expect(response.status).to.equal(200);
-        expect(response.body).to.deep.equal({ theme: 'system' });
+        expect(response.status).to.equal(404);
+        expect(response.body).to.deep.equal({ error: 'no preferences saved' });
     });
 
     it('saves the theme and reads it back', async () => {
@@ -74,14 +74,14 @@ describe('preferences API', () => {
     it('keeps each client separate', async () => {
         await request(app).put(path).set('Cookie', sessionCookie('user-1')).send({ theme: 'dark' });
         const other = await request(app).get(path).set('Cookie', sessionCookie('user-2'));
-        expect(other.body).to.deep.equal({ theme: 'system' });
+        expect(other.status).to.equal(404);
     });
 
-    it('DELETE returns the client to the default', async () => {
+    it('DELETE removes what was saved', async () => {
         await request(app).put(path).set('Cookie', sessionCookie('user-1')).send({ theme: 'dark' });
         expect((await request(app).delete(path).set('Cookie', sessionCookie('user-1'))).status).to.equal(204);
         const read = await request(app).get(path).set('Cookie', sessionCookie('user-1'));
-        expect(read.body).to.deep.equal({ theme: 'system' });
+        expect(read.status).to.equal(404);
     });
 
     it('rejects a save without a body with 400', async () => {

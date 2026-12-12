@@ -8,7 +8,7 @@ Kubernetes manifests, built with kustomize. They name no cluster, domain or secr
 | `deployment.yaml` | the service and its health checks |
 | `service.yaml` | its address inside the cluster |
 | `ingress.yaml` | routes `/api/v1/preferences` from outside, on the host `crossly.localhost` |
-| `config.env` | the production settings that are not secret |
+| `config.env` | the production settings that are not secret; the smoke test in CI uses it too |
 
 ## What the cluster must provide
 

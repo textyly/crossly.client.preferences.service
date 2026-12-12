@@ -4,10 +4,9 @@ How code and documentation are written here. It is the same for people and AI as
 
 ## Code
 
-- **No comments.** Names and small functions explain the code. The only exceptions are the `# syntax=` line in the `Dockerfile` and the version labels next to pinned actions in the workflows.
 - **No default values for settings in code.** Every setting comes from the environment, and a missing one stops the service at startup.
 - **Startup only wires things together.** Each job gets its own named function or file.
-- **One type for one thing.** What the API exchanges is typed in `contracts/` and used everywhere.
+- **One type for one thing.** What the API exchanges is typed in `contracts/` and used everywhere. Another service's answers are typed by that service's contracts package.
 - **Simplest thing that works.** Add a layer, a library or a tool when there is a real need.
 - **Forward only.** A problem in production is fixed with a new pull request. No rollbacks and no feature flags.
 - **No secrets in git.** `.env` stays on your machine.
@@ -16,17 +15,60 @@ TypeScript uses ES modules, so relative imports end in `.js`.
 
 ## Implementation
 
-How we implement code. No rules yet.
+How we implement code.
+
+### 1. Code explains itself
+
+**Strive for no comments.** When one seems needed, change the code until it is not:
+
+- **Name things for what they mean**, so the line reads like a sentence.
+- **Give a step its own function**, named after what it does, instead of announcing it above a block.
+- **Give a bare number or string a named constant**, with its unit: `timeoutMs`, not `timeout`.
+
+**The exception** is a hack, a quick fix, or business logic too complex for names to carry. Such a comment says why, never what, fits on one line and starts with `HACK:` or `WHY:`:
+
+```ts
+// HACK: what forces this, and when it can be removed
+// WHY: the business rule behind it
+```
+
+A longer explanation goes into the folder's `README.md`.
+
+The `# syntax=` line in the `Dockerfile` and the version labels next to pinned actions are fine too.
+
+### 2. Imports go from short to long
+
+One import per line, the shortest line first.
+
+```ts
+import { loadConfig } from './config/loadConfig.js';
+import { handleShutdown } from './handleShutdown.js';
+import { prepareDatabase } from './db/prepareDatabase.js';
+```
+
+### 3. Name it, then pass it
+
+Put a new object or a result in its own variable, then pass the variable. Do not create it inside the brackets of another call. Keep lines shorter and easier to understand.
+
+```ts
+const repository = new PostgresPreferencesRepository(pool);
+const verifier = new AuthSessionVerifier(config.authUrl, config.authTimeoutMs);
+const app = createApp(repository, verifier);
+```
+
+### 4. Types and constants live in `types.ts`
+
+Each folder keeps its types, interfaces and constants in its own `types.ts`, apart from the logic. Create the file only when there is something to put in it. A class with logic stays in its own file.
 
 ## Common changes
 
 These touch several folders.
 
 **Add a setting**
-1. Read and check it in `src/config.ts`.
+1. Name it in `src/config/types.ts`, then read and check it in [`src/config/`](src/config/README.md).
 2. Add it to `.env.example` with a value that works for development.
-3. If it is not secret, add it to `deploy/config.env`.
-4. Add it to the smoke test in `.github/workflows/ci.yml` and to `tests/unit/config.test.ts`.
+3. If it is not secret, add it to `deploy/config.env`. If it is, hide it in `src/config/logConfig.ts`.
+4. Expect it in `tests/unit/config.test.ts`. CI reads `deploy/config.env`, so a private setting is the only one to add in `.github/workflows/ci.yml`.
 
 **Change what the API exchanges**
 1. Edit `contracts/src/index.ts`.

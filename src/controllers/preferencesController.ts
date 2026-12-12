@@ -13,7 +13,12 @@ export class PreferencesController {
     }
 
     private readonly get = async (req: Request, res: Response): Promise<void> => {
-        res.json(await this.manager.get(req.clientId as string));
+        const preferences = await this.manager.get(req.clientId as string);
+        if (!preferences) {
+            res.status(404).json({ error: 'no preferences saved' });
+            return;
+        }
+        res.json(preferences);
     };
 
     private readonly save = async (req: Request, res: Response): Promise<void> => {

@@ -1,13 +1,5 @@
-export const SESSION_COOKIE = 'crossly_session';
-
-export type SessionCheck =
-    | { result: 'client'; clientId: string }
-    | { result: 'invalid' }
-    | { result: 'unavailable' };
-
-export interface ISessionVerifier {
-    verify(sessionId: string): Promise<SessionCheck>;
-}
+import type { SessionResponse } from '@textyly/crossly-client-auth-contracts';
+import { SESSION_COOKIE, type ISessionVerifier, type SessionCheck } from './types.js';
 
 export class AuthSessionVerifier implements ISessionVerifier {
     public constructor(
@@ -33,7 +25,8 @@ export class AuthSessionVerifier implements ISessionVerifier {
             return { result: 'unavailable' };
         }
 
-        const body = (await response.json().catch(() => undefined)) as { clientId?: unknown } | undefined;
+        const answer: unknown = await response.json().catch(() => undefined);
+        const body = answer as Partial<SessionResponse> | undefined;
         if (typeof body?.clientId !== 'string' || body.clientId.length === 0) {
             return { result: 'unavailable' };
         }

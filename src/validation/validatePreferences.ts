@@ -1,7 +1,5 @@
+import { themes } from './types.js';
 import type { NextFunction, Request, Response } from 'express';
-import type { Theme } from '@textyly/crossly-client-preferences-contracts';
-
-const themes: Record<Theme, true> = { light: true, dark: true, system: true };
 
 export function validatePreferences(req: Request, res: Response, next: NextFunction): void {
     const body: unknown = req.body;

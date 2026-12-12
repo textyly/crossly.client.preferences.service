@@ -1,12 +1,12 @@
-import express, { type Express } from 'express';
 import cookieParser from 'cookie-parser';
-import { HealthController } from './controllers/healthController.js';
-import { PreferencesController } from './controllers/preferencesController.js';
-import { PreferencesManager } from './managers/preferencesManager.js';
+import express, { type Express } from 'express';
 import { requireClient } from './auth/requireClient.js';
-import type { ISessionVerifier } from './auth/sessions.js';
 import { handleErrors } from './errors/handleErrors.js';
+import type { ISessionVerifier } from './auth/types.js';
 import type { IPreferencesRepository } from './repository/types.js';
+import { HealthController } from './controllers/healthController.js';
+import { PreferencesManager } from './managers/preferencesManager.js';
+import { PreferencesController } from './controllers/preferencesController.js';
 
 export function createApp(repository: IPreferencesRepository, sessions: ISessionVerifier): Express {
     const app = express();
@@ -14,11 +14,13 @@ export function createApp(repository: IPreferencesRepository, sessions: ISession
     app.use(express.json());
     app.use(cookieParser());
 
-    app.use(new HealthController(repository).router);
+    const healthController = new HealthController(repository);
+    app.use(healthController.router);
 
     const manager = new PreferencesManager(repository);
-    const controller = new PreferencesController(manager);
-    app.use('/api/v1/preferences', requireClient(sessions), controller.router);
+    const preferencesController = new PreferencesController(manager);
+    const clientRequired = requireClient(sessions);
+    app.use('/api/v1/preferences', clientRequired, preferencesController.router);
 
     app.use(handleErrors);
 

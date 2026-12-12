@@ -1,5 +1,5 @@
-import type { Server } from 'node:http';
 import type { Pool } from 'pg';
+import type { Server } from 'node:http';
 
 export function handleShutdown(server: Server, dbPool: Pool): void {
     process.once('SIGTERM', () => {

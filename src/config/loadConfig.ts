@@ -1,20 +1,4 @@
-export const settingNames = [
-    'PORT',
-    'DATABASE_URL',
-    'DATABASE_CONNECT_TIMEOUT_MS',
-    'DATABASE_QUERY_TIMEOUT_MS',
-    'AUTH_URL',
-    'AUTH_TIMEOUT_MS',
-] as const;
-
-export type Config = {
-    port: number;
-    databaseUrl: string;
-    databaseConnectTimeoutMs: number;
-    databaseQueryTimeoutMs: number;
-    authUrl: string;
-    authTimeoutMs: number;
-};
+import { settingNames, type Config } from './types.js';
 
 function wholeNumber(env: Record<string, string | undefined>, name: string, min: number, max: number): number {
     const value = Number(env[name]);
@@ -30,7 +14,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
         throw new Error(`Missing environment variables: ${missing.join(', ')}. They are listed in .env.example`);
     }
 
-    return {
+    const config: Config = {
         port: wholeNumber(env, 'PORT', 1, 65535),
         databaseUrl: env.DATABASE_URL as string,
         databaseConnectTimeoutMs: wholeNumber(env, 'DATABASE_CONNECT_TIMEOUT_MS', 1, 600000),
@@ -38,4 +22,6 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
         authUrl: env.AUTH_URL as string,
         authTimeoutMs: wholeNumber(env, 'AUTH_TIMEOUT_MS', 1, 600000),
     };
+
+    return config;
 }

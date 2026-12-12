@@ -1,14 +1,12 @@
-import type { ClientPreferences } from '@textyly/crossly-client-preferences-contracts';
 import type { IPreferencesManager } from './types.js';
 import type { IPreferencesRepository } from '../repository/types.js';
-
-const defaults: ClientPreferences = { theme: 'system' };
+import type { ClientPreferences } from '@textyly/crossly-client-preferences-contracts';
 
 export class PreferencesManager implements IPreferencesManager {
     public constructor(private readonly repository: IPreferencesRepository) {}
 
-    public async get(clientId: string): Promise<ClientPreferences> {
-        return (await this.repository.get(clientId)) ?? { ...defaults };
+    public async get(clientId: string): Promise<ClientPreferences | undefined> {
+        return this.repository.get(clientId);
     }
 
     public async save(clientId: string, preferences: ClientPreferences): Promise<ClientPreferences> {

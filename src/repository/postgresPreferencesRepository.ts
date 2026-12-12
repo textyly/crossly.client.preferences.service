@@ -1,10 +1,6 @@
 import type { Pool } from 'pg';
-import type { ClientPreferences, Theme } from '@textyly/crossly-client-preferences-contracts';
-import type { IPreferencesRepository } from './types.js';
-
-interface PreferencesRow {
-    theme: Theme;
-}
+import type { IPreferencesRepository, PreferencesRow } from './types.js';
+import type { ClientPreferences } from '@textyly/crossly-client-preferences-contracts';
 
 export class PostgresPreferencesRepository implements IPreferencesRepository {
     public constructor(private readonly pool: Pool) {}

@@ -83,7 +83,7 @@ jobs:
             const ok = (req.headers.cookie || '').includes('crossly_session=smoke-session');
             res.writeHead(ok ? 200 : 401, { 'content-type': 'application/json' });
             res.end(ok ? JSON.stringify({ clientId: 'smoke-client' }) : '{}');
-            }).listen(8080)
+            }).listen(80)
         run: |
           if docker run --rm crossly-preferences:smoke; then
             echo "the image started without its settings"
@@ -94,16 +94,12 @@ jobs:
           docker run -d --name postgres --network smoke \
             -e POSTGRES_USER=preferences -e POSTGRES_PASSWORD=smoke -e POSTGRES_DB=preferences \
             postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
-          docker run -d --name auth --network smoke node:26-alpine node -e "$AUTH_STAND_IN"
+          docker run -d --name crossly-auth --network smoke node:26-alpine node -e "$AUTH_STAND_IN"
 
           start() {
             docker run -d --name "$1" --network smoke --restart on-failure -p "$2:8080" \
-              -e PORT=8080 \
+              --env-file deploy/config.env \
               -e DATABASE_URL=postgres://preferences:smoke@postgres:5432/preferences \
-              -e DATABASE_CONNECT_TIMEOUT_MS=5000 \
-              -e DATABASE_QUERY_TIMEOUT_MS=5000 \
-              -e AUTH_URL=http://auth:8080 \
-              -e AUTH_TIMEOUT_MS=2000 \
               crossly-preferences:smoke
           }
           start one 8081
@@ -127,7 +123,7 @@ jobs:
           test "$bad" = 400
           test "$(docker exec one id -u)" != 0
 
-          docker stop auth
+          docker stop crossly-auth
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8081/api/v1/preferences -H "$session")" = 503
 
           ready() { curl -s -o /dev/null -w '%{http_code}' http://localhost:8081/ready; }
@@ -144,7 +140,7 @@ jobs:
           test "$(docker inspect -f '{{.State.ExitCode}}' one)" = 0
           docker logs one | grep -q 'shutting down'
 
-          docker rm -f one two auth postgres
+          docker rm -f one two crossly-auth postgres
 
       - name: Scan the image for known vulnerabilities
         uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
