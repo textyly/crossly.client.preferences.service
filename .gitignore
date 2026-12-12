@@ -2,5 +2,4 @@
 /dist-tests/
 /node_modules/
 *.log
-CLAUDE.md
 .env
