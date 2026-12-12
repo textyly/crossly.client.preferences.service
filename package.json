@@ -14,9 +14,10 @@
     "precompile:tests": "node -e \"require('node:fs').rmSync('dist-tests', { recursive: true, force: true })\" && npm run build:contracts",
     "compile:tests": "tsc --version && tsc -p tsconfig.test.json",
     "build:tests": "npm run build && npm run compile:tests",
-    "test": "npm run build:tests && mocha \"dist-tests/tests/**/*.test.js\"",
+    "test": "npm run build:tests && mocha \"dist-tests/tests/{unit,integration}/**/*.test.js\"",
     "test:unit": "npm run build:tests && mocha \"dist-tests/tests/unit/**/*.test.js\"",
-    "test:integration": "npm run build:tests && mocha \"dist-tests/tests/integration/**/*.test.js\""
+    "test:integration": "npm run build:tests && mocha \"dist-tests/tests/integration/**/*.test.js\"",
+    "test:db": "npm run build:tests && mocha \"dist-tests/tests/db/**/*.test.js\""
   },
   "repository": {
     "type": "git",
