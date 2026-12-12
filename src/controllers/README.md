@@ -1,0 +1,34 @@
+# Routes
+
+Where each path is mounted is in [`../createApp.ts`](../createApp.ts); the controller only adds what comes after it.
+
+## Preferences: `preferencesController.ts`
+
+The body is `ClientPreferences` from the contracts.
+
+| Request | Success | What it does |
+|---|---|---|
+| `GET /api/v1/preferences` | 200 | returns the saved preferences, or the default ones |
+| `PUT /api/v1/preferences` | 200 | saves them and returns what was saved |
+| `DELETE /api/v1/preferences` | 204 | goes back to the default |
+
+| Status | When |
+|---|---|
+| 400 | the body of a `PUT` is not valid |
+| 401 | there is no session cookie, or the session is not valid |
+| 503 | the Auth service cannot be asked |
+| 500 | something unexpected failed, such as the database |
+
+## Health: `healthController.ts`
+
+These need no session, and the deployment does not route them from outside.
+
+| Request | Answers | Used for |
+|---|---|---|
+| `GET /health` | 200 while the process runs | restarting a stuck process |
+| `GET /ready` | 200, or 503 when the database cannot be reached | deciding whether to send traffic |
+
+## Rules for this folder
+
+- `/health` must not depend on the database: a database outage would then restart every instance for nothing.
+- A controller only translates between HTTP and the manager. Decisions belong in the manager.
