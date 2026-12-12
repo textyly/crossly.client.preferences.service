@@ -1,4 +1,5 @@
-import { hiddenSecret, type Config } from './types.js';
+import type { Config } from './types.js';
+import { hiddenSecret } from './consts.js';
 
 export function logConfig(config: Config): void {
     const databaseUrl = hidePassword(config.databaseUrl);

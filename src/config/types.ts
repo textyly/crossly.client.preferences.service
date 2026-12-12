@@ -1,14 +1,3 @@
-export const hiddenSecret = '***';
-
-export const settingNames = [
-    'PORT',
-    'DATABASE_URL',
-    'DATABASE_CONNECT_TIMEOUT_MS',
-    'DATABASE_QUERY_TIMEOUT_MS',
-    'AUTH_URL',
-    'AUTH_TIMEOUT_MS',
-] as const;
-
 export type Config = {
     port: number;
     databaseUrl: string;
@@ -16,4 +5,11 @@ export type Config = {
     databaseQueryTimeoutMs: number;
     authUrl: string;
     authTimeoutMs: number;
+};
+
+export type Environment = Record<string, string | undefined>;
+
+export type Range = {
+    min: number;
+    max: number;
 };

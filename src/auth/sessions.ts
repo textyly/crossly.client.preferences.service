@@ -1,5 +1,6 @@
+import type { ISessionVerifier, SessionCheck } from './types.js';
+import { SESSION_COOKIE, sessionChecks, validatePath } from './consts.js';
 import type { SessionResponse } from '@textyly/crossly-client-auth-contracts';
-import { SESSION_COOKIE, type ISessionVerifier, type SessionCheck } from './types.js';
 
 export class AuthSessionVerifier implements ISessionVerifier {
     public constructor(
@@ -8,28 +9,44 @@ export class AuthSessionVerifier implements ISessionVerifier {
     ) {}
 
     public async verify(sessionId: string): Promise<SessionCheck> {
-        let response: Response;
-        try {
-            response = await fetch(new URL('/api/v1/auth/validate', this.authUrl), {
-                headers: { cookie: `${SESSION_COOKIE}=${encodeURIComponent(sessionId)}` },
-                signal: AbortSignal.timeout(this.timeoutMs),
-            });
-        } catch {
-            return { result: 'unavailable' };
+        const response = await this.askAuth(sessionId);
+        if (!response) {
+            return sessionChecks.unavailable;
         }
-
         if (response.status === 401) {
-            return { result: 'invalid' };
+            return sessionChecks.invalid;
         }
         if (!response.ok) {
-            return { result: 'unavailable' };
+            return sessionChecks.unavailable;
         }
 
+        const clientId = await this.readClientId(response);
+        if (!clientId) {
+            return sessionChecks.unavailable;
+        }
+
+        return { result: 'client', clientId };
+    }
+
+    private async askAuth(sessionId: string): Promise<Response | undefined> {
+        try {
+            const url = new URL(validatePath, this.authUrl);
+            const value = encodeURIComponent(sessionId);
+            const headers = { cookie: `${SESSION_COOKIE}=${value}` };
+            const signal = AbortSignal.timeout(this.timeoutMs);
+            const request = { headers, signal };
+
+            return await fetch(url, request);
+        } catch {
+            return undefined;
+        }
+    }
+
+    private async readClientId(response: Response): Promise<string | undefined> {
         const answer: unknown = await response.json().catch(() => undefined);
         const body = answer as Partial<SessionResponse> | undefined;
-        if (typeof body?.clientId !== 'string' || body.clientId.length === 0) {
-            return { result: 'unavailable' };
-        }
-        return { result: 'client', clientId: body.clientId };
+        const clientId = body?.clientId;
+
+        return typeof clientId === 'string' && clientId.length > 0 ? clientId : undefined;
     }
 }

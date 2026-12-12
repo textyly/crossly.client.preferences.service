@@ -23,7 +23,7 @@ How we implement code.
 
 - **Name things for what they mean**, so the line reads like a sentence.
 - **Give a step its own function**, named after what it does, instead of announcing it above a block.
-- **Give a bare number or string a named constant**, with its unit: `timeoutMs`, not `timeout`.
+- **Give a number or string a named constant** when the value does not explain itself, with its unit: `timeoutMs`, not `timeout`.
 
 **The exception** is a hack, a quick fix, or business logic too complex for names to carry. Such a comment says why, never what, fits on one line and starts with `HACK:` or `WHY:`:
 
@@ -38,7 +38,7 @@ The `# syntax=` line in the `Dockerfile` and the version labels next to pinned a
 
 ### 2. Imports go from short to long
 
-One import per line, the shortest line first.
+One import per line, the shortest line first. Import from a file only once; when the list of names gets long, take the file as one name: `import * as queries from './queries.js';`.
 
 ```ts
 import { loadConfig } from './config/loadConfig.js';
@@ -50,22 +50,38 @@ import { prepareDatabase } from './db/prepareDatabase.js';
 
 Put a new object or a result in its own variable, then pass the variable. Do not create it inside the brackets of another call. Keep lines shorter and easier to understand.
 
+Fine inside the brackets: a callback, `.bind(this)`, a call with no arguments such as `express.json()`, and plain strings and numbers.
+
 ```ts
 const repository = new PostgresPreferencesRepository(pool);
 const verifier = new AuthSessionVerifier(config.authUrl, config.authTimeoutMs);
 const app = createApp(repository, verifier);
 ```
 
-### 4. Types and constants live in `types.ts`
+### 4. Keep types, constants and queries apart from the logic
 
-Each folder keeps its types, interfaces and constants in its own `types.ts`, apart from the logic. Create the file only when there is something to put in it. A class with logic stays in its own file.
+Each folder has its own:
+
+- `types.ts` for types and interfaces
+- `consts.ts` for constants
+- `queries.ts` for SQL
+
+Create a file only when there is something to put in it. A class with logic stays in its own file. Tests follow this too.
+
+### 5. Write behavior as methods
+
+In a class, write what it does as methods, not as arrow functions stored in properties. When you hand a method to someone else, bind it so it keeps its object. `.bind(this)` is fine inside the brackets of a call:
+
+```ts
+this.router.get('/', this.get.bind(this));
+```
 
 ## Common changes
 
 These touch several folders.
 
 **Add a setting**
-1. Name it in `src/config/types.ts`, then read and check it in [`src/config/`](src/config/README.md).
+1. Name it in `src/config/consts.ts` and `src/config/types.ts`, then read and check it in [`src/config/`](src/config/README.md).
 2. Add it to `.env.example` with a value that works for development.
 3. If it is not secret, add it to `deploy/config.env`. If it is, hide it in `src/config/logConfig.ts`.
 4. Expect it in `tests/unit/config.test.ts`. CI reads `deploy/config.env`, so a private setting is the only one to add in `.github/workflows/ci.yml`.

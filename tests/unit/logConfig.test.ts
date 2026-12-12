@@ -1,26 +1,6 @@
 import { expect } from 'chai';
-import type { Config } from '../../src/config/types.js';
+import { sampleConfig } from './consts.js';
 import { logConfig } from '../../src/config/logConfig.js';
-
-function logged(databaseUrl: string): string {
-    const config: Config = {
-        port: 8080,
-        databaseUrl,
-        databaseConnectTimeoutMs: 5000,
-        databaseQueryTimeoutMs: 5000,
-        authUrl: 'http://auth:8080',
-        authTimeoutMs: 2000,
-    };
-    const lines: string[] = [];
-    const originalLog = console.log;
-    console.log = (line: string) => lines.push(line);
-    try {
-        logConfig(config);
-    } finally {
-        console.log = originalLog;
-    }
-    return lines.join('\n');
-}
 
 describe('logConfig', () => {
     it('prints the settings without the database password', () => {
@@ -38,3 +18,17 @@ describe('logConfig', () => {
         expect(line).not.to.include('secret');
     });
 });
+
+function logged(databaseUrl: string): string {
+    const config = { ...sampleConfig, databaseUrl };
+    const lines: string[] = [];
+    const originalLog = console.log;
+    console.log = (line: string) => lines.push(line);
+    try {
+        logConfig(config);
+    } finally {
+        console.log = originalLog;
+    }
+
+    return lines.join('\n');
+}
