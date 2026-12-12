@@ -1,5 +1,3 @@
-export const databaseTestTimeoutMs = 20000;
-
 export const temporaryFolderPrefix = 'migrations-';
 
 export const removeFolder = { recursive: true, force: true };

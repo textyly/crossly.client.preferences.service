@@ -9,9 +9,7 @@ import type { TestDatabase } from '../support/types.js';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createPool, createTestDatabase } from '../support/testDatabase.js';
 
-describe('runMigrations', function () {
-    this.timeout(consts.databaseTestTimeoutMs);
-
+describe('runMigrations', () => {
     let database: TestDatabase;
     let directory: string;
     const pools: pg.Pool[] = [];

@@ -8,6 +8,6 @@ export const sessionPrefix = 'session-of-';
 
 export const missingDatabaseUrl =
     'TEST_DATABASE_URL is not set. Point it at a Postgres server whose user may create databases, '
-    + 'for example postgres://postgres:test@localhost:5433/postgres';
+    + 'as .env.test does for npm run test:db';
 
 export const testPoolTimeouts = { connectionTimeoutMillis: 5000, query_timeout: 10000 };

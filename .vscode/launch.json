@@ -4,70 +4,6 @@
         {
             "type": "node",
             "request": "launch",
-            "name": "Debug Current Test File",
-            "program": "${workspaceFolder}/node_modules/mocha/bin/mocha.js",
-            "runtimeArgs": [
-                "--enable-source-maps"
-            ],
-            "args": [
-                "--timeout",
-                "30000",
-                "${workspaceFolder}/dist-tests/**/${fileBasenameNoExtension}.js"
-            ],
-            "console": "integratedTerminal",
-            "internalConsoleOptions": "neverOpen",
-            "skipFiles": [
-                "<node_internals>/**"
-            ],
-            "outFiles": [
-                "${workspaceFolder}/dist-tests/**/*.js"
-            ],
-            "sourceMaps": true,
-            "sourceMapPathOverrides": {
-                "../src/*": "${workspaceFolder}/src/*",
-                "../tests/*": "${workspaceFolder}/tests/*"
-            },
-            "resolveSourceMapLocations": [
-                "${workspaceFolder}/**",
-                "!**/node_modules/**"
-            ],
-            "preLaunchTask": "compile:tests"
-        },
-        {
-            "type": "node",
-            "request": "launch",
-            "name": "Debug All Tests",
-            "program": "${workspaceFolder}/node_modules/mocha/bin/mocha.js",
-            "runtimeArgs": [
-                "--enable-source-maps"
-            ],
-            "args": [
-                "--timeout",
-                "30000",
-                "${workspaceFolder}/dist-tests/tests/**/*.test.js"
-            ],
-            "console": "integratedTerminal",
-            "internalConsoleOptions": "neverOpen",
-            "skipFiles": [
-                "<node_internals>/**"
-            ],
-            "outFiles": [
-                "${workspaceFolder}/dist-tests/**/*.js"
-            ],
-            "sourceMaps": true,
-            "sourceMapPathOverrides": {
-                "../src/*": "${workspaceFolder}/src/*",
-                "../tests/*": "${workspaceFolder}/tests/*"
-            },
-            "resolveSourceMapLocations": [
-                "${workspaceFolder}/**",
-                "!**/node_modules/**"
-            ],
-            "preLaunchTask": "build:tests"
-        },
-        {
-            "type": "node",
-            "request": "launch",
             "name": "Debug App",
             "program": "${workspaceFolder}/dist/app.js",
             "envFile": "${workspaceFolder}/.env",
@@ -90,7 +26,170 @@
                 "${workspaceFolder}/**",
                 "!**/node_modules/**"
             ],
-            "preLaunchTask": "build"
+            "preLaunchTask": "setup"
+        },
+        {
+            "type": "node",
+            "request": "launch",
+            "name": "Debug Unit Tests",
+            "program": "${workspaceFolder}/node_modules/mocha/bin/mocha.js",
+            "runtimeArgs": [
+                "--enable-source-maps"
+            ],
+            "args": [
+                "--timeout",
+                "0",
+                "${workspaceFolder}/dist-tests/tests/unit/**/*.test.js"
+            ],
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen",
+            "skipFiles": [
+                "<node_internals>/**"
+            ],
+            "outFiles": [
+                "${workspaceFolder}/dist-tests/**/*.js"
+            ],
+            "sourceMaps": true,
+            "sourceMapPathOverrides": {
+                "../src/*": "${workspaceFolder}/src/*",
+                "../tests/*": "${workspaceFolder}/tests/*"
+            },
+            "resolveSourceMapLocations": [
+                "${workspaceFolder}/**",
+                "!**/node_modules/**"
+            ],
+            "preLaunchTask": "setup tests"
+        },
+        {
+            "type": "node",
+            "request": "launch",
+            "name": "Debug Integration Tests",
+            "program": "${workspaceFolder}/node_modules/mocha/bin/mocha.js",
+            "runtimeArgs": [
+                "--enable-source-maps"
+            ],
+            "args": [
+                "--timeout",
+                "0",
+                "${workspaceFolder}/dist-tests/tests/integration/**/*.test.js"
+            ],
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen",
+            "skipFiles": [
+                "<node_internals>/**"
+            ],
+            "outFiles": [
+                "${workspaceFolder}/dist-tests/**/*.js"
+            ],
+            "sourceMaps": true,
+            "sourceMapPathOverrides": {
+                "../src/*": "${workspaceFolder}/src/*",
+                "../tests/*": "${workspaceFolder}/tests/*"
+            },
+            "resolveSourceMapLocations": [
+                "${workspaceFolder}/**",
+                "!**/node_modules/**"
+            ],
+            "preLaunchTask": "setup tests"
+        },
+        {
+            "type": "node",
+            "request": "launch",
+            "name": "Debug Database Tests",
+            "program": "${workspaceFolder}/node_modules/mocha/bin/mocha.js",
+            "runtimeArgs": [
+                "--enable-source-maps"
+            ],
+            "args": [
+                "--timeout",
+                "0",
+                "${workspaceFolder}/dist-tests/tests/db/**/*.test.js"
+            ],
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen",
+            "skipFiles": [
+                "<node_internals>/**"
+            ],
+            "outFiles": [
+                "${workspaceFolder}/dist-tests/**/*.js"
+            ],
+            "sourceMaps": true,
+            "sourceMapPathOverrides": {
+                "../src/*": "${workspaceFolder}/src/*",
+                "../tests/*": "${workspaceFolder}/tests/*"
+            },
+            "resolveSourceMapLocations": [
+                "${workspaceFolder}/**",
+                "!**/node_modules/**"
+            ],
+            "preLaunchTask": "setup database tests",
+            "envFile": "${workspaceFolder}/.env.test"
+        },
+        {
+            "type": "node",
+            "request": "launch",
+            "name": "Debug All Tests",
+            "program": "${workspaceFolder}/node_modules/mocha/bin/mocha.js",
+            "runtimeArgs": [
+                "--enable-source-maps"
+            ],
+            "args": [
+                "--timeout",
+                "0",
+                "${workspaceFolder}/dist-tests/tests/**/*.test.js"
+            ],
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen",
+            "skipFiles": [
+                "<node_internals>/**"
+            ],
+            "outFiles": [
+                "${workspaceFolder}/dist-tests/**/*.js"
+            ],
+            "sourceMaps": true,
+            "sourceMapPathOverrides": {
+                "../src/*": "${workspaceFolder}/src/*",
+                "../tests/*": "${workspaceFolder}/tests/*"
+            },
+            "resolveSourceMapLocations": [
+                "${workspaceFolder}/**",
+                "!**/node_modules/**"
+            ],
+            "preLaunchTask": "setup database tests",
+            "envFile": "${workspaceFolder}/.env.test"
+        },
+        {
+            "type": "node",
+            "request": "launch",
+            "name": "Debug Current Test File",
+            "program": "${workspaceFolder}/node_modules/mocha/bin/mocha.js",
+            "runtimeArgs": [
+                "--enable-source-maps"
+            ],
+            "args": [
+                "--timeout",
+                "0",
+                "${workspaceFolder}/dist-tests/tests/**/${fileBasenameNoExtension}.js"
+            ],
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen",
+            "skipFiles": [
+                "<node_internals>/**"
+            ],
+            "outFiles": [
+                "${workspaceFolder}/dist-tests/**/*.js"
+            ],
+            "sourceMaps": true,
+            "sourceMapPathOverrides": {
+                "../src/*": "${workspaceFolder}/src/*",
+                "../tests/*": "${workspaceFolder}/tests/*"
+            },
+            "resolveSourceMapLocations": [
+                "${workspaceFolder}/**",
+                "!**/node_modules/**"
+            ],
+            "preLaunchTask": "setup database tests",
+            "envFile": "${workspaceFolder}/.env.test"
         }
     ]
 }

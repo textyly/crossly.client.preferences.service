@@ -97,7 +97,7 @@ These touch several folders.
 ## Before a pull request
 
 - `npm test` passes. It needs no database.
-- For database changes, `npm run test:db` passes too. It needs `TEST_DATABASE_URL`, pointing at a Postgres server whose user may create databases.
+- For database changes, `npm run test:db` passes too. It starts its own database, so Docker must be running.
 - Every document and skill that your change affects is updated.
 - The pull request goes to `main`, and every merge to `main` goes to production.
 

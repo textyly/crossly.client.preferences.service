@@ -29,6 +29,16 @@ These need no session, and the deployment does not route them from outside.
 | `GET /health` | 200 while the process runs | restarting a stuck process |
 | `GET /ready` | 200, or 503 when the database cannot be reached | deciding whether to send traffic |
 
+## Try the preferences locally
+
+Every preferences route needs a session from the Auth service. Start [`crossly.client.auth.service`](https://github.com/textyly/crossly.client.auth.service) as its README says (it listens on port 5001), then in PowerShell:
+
+```
+Invoke-RestMethod -Method Post http://localhost:5001/api/v1/auth/guest -SessionVariable session
+Invoke-RestMethod -Method Put http://localhost:5002/api/v1/preferences -WebSession $session -ContentType 'application/json' -Body '{"theme":"dark"}'
+Invoke-RestMethod http://localhost:5002/api/v1/preferences -WebSession $session
+```
+
 ## Rules for this folder
 
 - `/health` must not depend on the database: a database outage would then restart every instance for nothing.
