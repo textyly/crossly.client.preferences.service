@@ -21,6 +21,17 @@ npm start
 
 `http://localhost:5002/health` answers when it is up. Reading or saving preferences also needs the Auth service; without it those requests are refused.
 
+## Settings
+
+Everything that can be configured comes from environment variables. Change the values here:
+
+| Values for | Where |
+|---|---|
+| your machine | `.env`, copied from [`.env.example`](.env.example) |
+| production | [`deploy/config.env`](deploy/config.env), plus a Secret for what is private ([`deploy/`](deploy/README.md)) |
+
+CI starts the service with the production values, so it needs no values of its own for a new setting. How settings are read, and every place that supplies them, is in [`src/config/`](src/config/README.md). To add one, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Where to look
 
 | Folder | What is there |

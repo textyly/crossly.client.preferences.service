@@ -1,4 +1,8 @@
-import type { ClientPreferences } from '@textyly/crossly-client-preferences-contracts';
+import type { ClientPreferences, Theme } from '@textyly/crossly-client-preferences-contracts';
+
+export interface PreferencesRow {
+    theme: Theme;
+}
 
 export interface IPreferencesRepository {
     get(clientId: string): Promise<ClientPreferences | undefined>;

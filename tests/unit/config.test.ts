@@ -1,16 +1,10 @@
 import { expect } from 'chai';
 import { existsSync, readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
-import { loadConfig, settingNames } from '../../src/config.js';
+import { settingNames } from '../../src/config/types.js';
+import { loadConfig } from '../../src/config/loadConfig.js';
 
-const complete = {
-    PORT: '8080',
-    DATABASE_URL: 'postgres://app:pw@db:5432/preferences',
-    DATABASE_CONNECT_TIMEOUT_MS: '5000',
-    DATABASE_QUERY_TIMEOUT_MS: '4000',
-    AUTH_URL: 'http://auth:8080',
-    AUTH_TIMEOUT_MS: '2000',
-};
+const complete: Record<string, string | undefined> = parseEnv(readFileSync('.env.example', 'utf8'));
 
 function namesIn(file: string): string[] {
     return Object.keys(parseEnv(readFileSync(file, 'utf8'))).sort();
@@ -18,13 +12,15 @@ function namesIn(file: string): string[] {
 
 describe('loadConfig', () => {
     it('reads every setting from the environment', () => {
-        expect(loadConfig(complete)).to.deep.equal({
-            port: 8080,
-            databaseUrl: 'postgres://app:pw@db:5432/preferences',
-            databaseConnectTimeoutMs: 5000,
+        const env: typeof complete = { ...complete, DATABASE_QUERY_TIMEOUT_MS: '4000' };
+
+        expect(loadConfig(env)).to.deep.equal({
+            port: Number(env.PORT),
+            databaseUrl: env.DATABASE_URL,
+            databaseConnectTimeoutMs: Number(env.DATABASE_CONNECT_TIMEOUT_MS),
             databaseQueryTimeoutMs: 4000,
-            authUrl: 'http://auth:8080',
-            authTimeoutMs: 2000,
+            authUrl: env.AUTH_URL,
+            authTimeoutMs: Number(env.AUTH_TIMEOUT_MS),
         });
     });
 

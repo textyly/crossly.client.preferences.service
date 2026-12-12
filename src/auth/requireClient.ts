@@ -1,13 +1,5 @@
+import { SESSION_COOKIE, type ISessionVerifier } from './types.js';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
-import { SESSION_COOKIE, type ISessionVerifier } from './sessions.js';
-
-declare global {
-    namespace Express {
-        interface Request {
-            clientId?: string;
-        }
-    }
-}
 
 export function requireClient(sessions: ISessionVerifier): RequestHandler {
     return async (req: Request, res: Response, next: NextFunction): Promise<void> => {

@@ -1,9 +1,11 @@
-import { join } from 'node:path';
 import pg from 'pg';
-import type { Config } from '../config.js';
+import { join } from 'node:path';
 import { runMigrations } from './migrate.js';
+import type { Config } from '../config/types.js';
 
 export async function prepareDatabase(config: Config): Promise<pg.Pool> {
+    console.log(`applying migrations to database...`);
+
     const pool = new pg.Pool({
         connectionString: config.databaseUrl,
         connectionTimeoutMillis: config.databaseConnectTimeoutMs,
@@ -17,6 +19,8 @@ export async function prepareDatabase(config: Config): Promise<pg.Pool> {
     for (const name of await runMigrations(pool, join(process.cwd(), 'migrations'))) {
         console.log(`applied migration ${name}`);
     }
+
+    console.log(`all migration have been applied to database`);
 
     return pool;
 }

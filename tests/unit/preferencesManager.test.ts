@@ -9,8 +9,8 @@ describe('PreferencesManager', () => {
         manager = new PreferencesManager(new InMemoryPreferencesRepository());
     });
 
-    it('returns the default theme for a client with nothing saved', async () => {
-        expect(await manager.get('user-1')).to.deep.equal({ theme: 'system' });
+    it('returns nothing for a client with nothing saved', async () => {
+        expect(await manager.get('user-1')).to.equal(undefined);
     });
 
     it('reads back what was saved', async () => {
@@ -25,12 +25,12 @@ describe('PreferencesManager', () => {
 
     it('keeps each client separate', async () => {
         await manager.save('user-1', { theme: 'dark' });
-        expect(await manager.get('user-2')).to.deep.equal({ theme: 'system' });
+        expect(await manager.get('user-2')).to.equal(undefined);
     });
 
-    it('delete returns the client to the default', async () => {
+    it('delete removes what was saved', async () => {
         await manager.save('user-1', { theme: 'dark' });
         await manager.delete('user-1');
-        expect(await manager.get('user-1')).to.deep.equal({ theme: 'system' });
+        expect(await manager.get('user-1')).to.equal(undefined);
     });
 });

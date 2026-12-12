@@ -8,14 +8,15 @@ The body is `ClientPreferences` from the contracts.
 
 | Request | Success | What it does |
 |---|---|---|
-| `GET /api/v1/preferences` | 200 | returns the saved preferences, or the default ones |
+| `GET /api/v1/preferences` | 200 | returns the saved preferences |
 | `PUT /api/v1/preferences` | 200 | saves them and returns what was saved |
-| `DELETE /api/v1/preferences` | 204 | goes back to the default |
+| `DELETE /api/v1/preferences` | 204 | removes them |
 
 | Status | When |
 |---|---|
 | 400 | the body of a `PUT` is not valid |
 | 401 | there is no session cookie, or the session is not valid |
+| 404 | a `GET` when nothing has been saved |
 | 503 | the Auth service cannot be asked |
 | 500 | something unexpected failed, such as the database |
 
