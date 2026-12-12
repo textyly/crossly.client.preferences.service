@@ -1,12 +1,9 @@
-import type { ISessionVerifier, SessionCheck } from './types.js';
 import { SESSION_COOKIE, sessionChecks, validatePath } from './consts.js';
+import type { AuthConfig, ISessionVerifier, SessionCheck } from './types.js';
 import type { SessionResponse } from '@textyly/crossly-client-auth-contracts';
 
 export class AuthSessionVerifier implements ISessionVerifier {
-    public constructor(
-        private readonly authUrl: string,
-        private readonly timeoutMs: number,
-    ) {}
+    public constructor(private readonly config: AuthConfig) {}
 
     public async verify(sessionId: string): Promise<SessionCheck> {
         const response = await this.askAuth(sessionId);
@@ -30,10 +27,10 @@ export class AuthSessionVerifier implements ISessionVerifier {
 
     private async askAuth(sessionId: string): Promise<Response | undefined> {
         try {
-            const url = new URL(validatePath, this.authUrl);
+            const url = new URL(validatePath, this.config.url);
             const value = encodeURIComponent(sessionId);
             const headers = { cookie: `${SESSION_COOKIE}=${value}` };
-            const signal = AbortSignal.timeout(this.timeoutMs);
+            const signal = AbortSignal.timeout(this.config.timeoutMs);
             const request = { headers, signal };
 
             return await fetch(url, request);

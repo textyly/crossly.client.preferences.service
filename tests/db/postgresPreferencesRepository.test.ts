@@ -7,9 +7,10 @@ import { runMigrations } from '../../src/db/migrate.js';
 import type { TestDatabase } from '../support/types.js';
 import { migrationsFolder } from '../../src/db/consts.js';
 import { darkTheme, lightTheme } from '../support/consts.js';
+import { checkViolation, unreachableDatabaseUrl } from './consts.js';
+import { StorageUnavailable } from '../../src/errors/storageUnavailable.js';
 import { createPool, createTestDatabase } from '../support/testDatabase.js';
 import type { ClientPreferences } from '@textyly/crossly-client-preferences-contracts';
-import { checkViolation, unreachableDatabaseUrl } from './consts.js';
 import { PostgresPreferencesRepository } from '../../src/repository/postgresPreferencesRepository.js';
 
 describe('PostgresPreferencesRepository', () => {
@@ -83,6 +84,16 @@ describe('PostgresPreferencesRepository', () => {
 
         const { code } = failure as DatabaseFailure;
         expect(code).to.equal(checkViolation);
+    });
+
+    it('reports the database as unavailable when it cannot be reached', async () => {
+        const unreachable = createPool(unreachableDatabaseUrl);
+        const cutOff = new PostgresPreferencesRepository(unreachable);
+
+        const failure = await cutOff.get('user-1').catch((error: unknown) => error);
+
+        expect(failure).to.be.instanceOf(StorageUnavailable);
+        await unreachable.end();
     });
 
     it('is ready when the database can be reached', async () => {

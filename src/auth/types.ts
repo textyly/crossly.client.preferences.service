@@ -1,5 +1,10 @@
 import type { Request } from 'express';
 
+export type AuthConfig = {
+    url: string;
+    timeoutMs: number;
+};
+
 export type SessionCheck =
     | { result: 'client'; clientId: string }
     | { result: 'invalid' }

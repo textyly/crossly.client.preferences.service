@@ -17,8 +17,8 @@ The body is `ClientPreferences` from the contracts.
 | 400 | the body of a `PUT` is not valid |
 | 401 | there is no session cookie, or the session is not valid |
 | 404 | a `GET` when nothing has been saved |
-| 503 | the Auth service cannot be asked |
-| 500 | something unexpected failed, such as the database |
+| 503 | the Auth service cannot be asked, or the database cannot be used |
+| 500 | something unexpected failed |
 
 ## Health: `healthController.ts`
 

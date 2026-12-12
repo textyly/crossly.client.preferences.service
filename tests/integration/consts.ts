@@ -1,3 +1,5 @@
+import { StorageUnavailable } from '../../src/errors/storageUnavailable.js';
+
 export const preferencesPath = '/api/v1/preferences';
 
 export const cookies = {
@@ -12,3 +14,5 @@ export const unknownTheme = { theme: 'purple' };
 export const emptyBody = {};
 
 export const storageDown = new Error('storage down');
+
+export const databaseGone = new StorageUnavailable(storageDown);

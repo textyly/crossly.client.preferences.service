@@ -1,3 +1,5 @@
+import type { DbConfig } from '../db/types.js';
+import type { AuthConfig } from '../auth/types.js';
 import type { Config, Environment, Range } from './types.js';
 import { portRange, settingNames, timeoutMsRange } from './consts.js';
 
@@ -9,14 +11,17 @@ export function loadConfig(env: Environment): Config {
         throw new Error(message);
     }
 
-    const config: Config = {
-        port: wholeNumber(env, 'PORT', portRange),
-        databaseUrl: env.DATABASE_URL as string,
-        databaseConnectTimeoutMs: wholeNumber(env, 'DATABASE_CONNECT_TIMEOUT_MS', timeoutMsRange),
-        databaseQueryTimeoutMs: wholeNumber(env, 'DATABASE_QUERY_TIMEOUT_MS', timeoutMsRange),
-        authUrl: env.AUTH_URL as string,
-        authTimeoutMs: wholeNumber(env, 'AUTH_TIMEOUT_MS', timeoutMsRange),
+    const db: DbConfig = {
+        url: env.DATABASE_URL as string,
+        connectTimeoutMs: wholeNumber(env, 'DATABASE_CONNECT_TIMEOUT_MS', timeoutMsRange),
+        queryTimeoutMs: wholeNumber(env, 'DATABASE_QUERY_TIMEOUT_MS', timeoutMsRange),
     };
+    const auth: AuthConfig = {
+        url: env.AUTH_URL as string,
+        timeoutMs: wholeNumber(env, 'AUTH_TIMEOUT_MS', timeoutMsRange),
+    };
+    const port = wholeNumber(env, 'PORT', portRange);
+    const config: Config = { port, db, auth };
 
     return config;
 }

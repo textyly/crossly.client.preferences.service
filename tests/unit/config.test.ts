@@ -14,14 +14,16 @@ describe('loadConfig', () => {
 
         const config = loadConfig(env);
 
-        const expected = {
-            port: Number(complete.PORT),
-            databaseUrl: complete.DATABASE_URL,
-            databaseConnectTimeoutMs: Number(complete.DATABASE_CONNECT_TIMEOUT_MS),
-            databaseQueryTimeoutMs: 4000,
-            authUrl: complete.AUTH_URL,
-            authTimeoutMs: Number(complete.AUTH_TIMEOUT_MS),
+        const db = {
+            url: complete.DATABASE_URL,
+            connectTimeoutMs: Number(complete.DATABASE_CONNECT_TIMEOUT_MS),
+            queryTimeoutMs: 4000,
         };
+        const auth = {
+            url: complete.AUTH_URL,
+            timeoutMs: Number(complete.AUTH_TIMEOUT_MS),
+        };
+        const expected = { port: Number(complete.PORT), db, auth };
         expect(config).to.deep.equal(expected);
     });
 
