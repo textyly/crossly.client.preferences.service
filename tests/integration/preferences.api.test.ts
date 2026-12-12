@@ -3,8 +3,8 @@ import request from 'supertest';
 import { darkTheme } from '../support/consts.js';
 import { createApp } from '../../src/createApp.js';
 import { errorAnswers } from '../../src/errors/consts.js';
-import { StandInSessions } from '../support/standInSessions.js';
 import { validationErrors } from '../../src/validation/consts.js';
+import { StandInClientResolver } from '../support/standInClientResolver.js';
 import type { IPreferencesRepository } from '../../src/repository/types.js';
 import { healthAnswers, noPreferencesSaved } from '../../src/controllers/consts.js';
 import { InMemoryPreferencesRepository } from '../support/inMemoryPreferencesRepository.js';
@@ -15,8 +15,8 @@ describe('preferences API', () => {
 
     beforeEach(() => {
         const repository = new InMemoryPreferencesRepository();
-        const sessions = new StandInSessions();
-        app = createApp(repository, sessions);
+        const resolver = new StandInClientResolver();
+        app = createApp(repository, resolver);
     });
 
     function read(cookie: string) {
@@ -137,8 +137,8 @@ describe('preferences API', () => {
             delete: fail,
             ready: () => Promise.resolve(false),
         };
-        const sessions = new StandInSessions();
-        app = createApp(unavailable, sessions);
+        const resolver = new StandInClientResolver();
+        app = createApp(unavailable, resolver);
 
         const originalError = console.error;
         console.error = () => {};
@@ -160,8 +160,8 @@ describe('preferences API', () => {
             delete: fail,
             ready: () => Promise.resolve(false),
         };
-        const sessions = new StandInSessions();
-        app = createApp(failing, sessions);
+        const resolver = new StandInClientResolver();
+        app = createApp(failing, resolver);
 
         const originalError = console.error;
         console.error = () => {};

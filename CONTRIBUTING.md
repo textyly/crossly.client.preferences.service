@@ -41,7 +41,7 @@ The `# syntax=` line in the `Dockerfile` and the version labels next to pinned a
 One import per line, the shortest line first. Import from a file only once; when the list of names gets long, take the file as one name: `import * as queries from './queries.js';`.
 
 ```ts
-import { HttpServer } from './httpServer.js';
+import { Application } from './application.js';
 import { loadConfig } from './config/loadConfig.js';
 import { PostgresDatabase } from './db/postgresDatabase.js';
 ```
@@ -54,8 +54,8 @@ Fine inside the brackets: a callback, `.bind(this)`, a call with no arguments su
 
 ```ts
 const repository = new PostgresPreferencesRepository(pool);
-const verifier = new AuthSessionVerifier(config.auth);
-const app = createApp(repository, verifier);
+const resolver = new AuthClientResolver(config.auth);
+const app = createApp(repository, resolver);
 ```
 
 ### 4. Keep types, constants and queries apart from the logic

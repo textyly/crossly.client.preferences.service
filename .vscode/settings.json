@@ -15,8 +15,8 @@
         "**/*.js.map": true,
         "**/*.log": true
     },
-    "typescript.preferences.importModuleSpecifierEnding": "js",
-    "typescript.enablePromptUseWorkspaceTsdk": true,
+    "js/ts.preferences.importModuleSpecifierEnding": "js",
+    "js/ts.tsdk.promptToUseWorkspaceVersion": true,
     "editor.formatOnSave": true,
     "files.trimTrailingWhitespace": true,
     "js/ts.tsdk.path": "node_modules/typescript/lib"

@@ -2,12 +2,12 @@ import { expect } from 'chai';
 import * as consts from './consts.js';
 import type { AddressInfo } from 'node:net';
 import { createServer, type Server } from 'node:http';
-import { sessionChecks } from '../../src/auth/consts.js';
-import type { SessionCheck } from '../../src/auth/types.js';
+import { unresolvedClient } from '../../src/auth/consts.js';
 import type { AuthAnswer, ReceivedRequest } from './types.js';
-import { AuthSessionVerifier } from '../../src/auth/sessions.js';
+import type { ClientResolution } from '../../src/auth/types.js';
+import { AuthClientResolver } from '../../src/auth/authClientResolver.js';
 
-describe('AuthSessionVerifier', () => {
+describe('AuthClientResolver', () => {
     let server: Server;
     let authUrl: string;
     let answer: AuthAnswer;
@@ -29,60 +29,60 @@ describe('AuthSessionVerifier', () => {
         await new Promise<void>((resolve) => server.close(() => resolve()));
     });
 
-    function checkSession(url: string, timeoutMs: number): Promise<SessionCheck> {
+    function resolveClient(url: string, timeoutMs: number): Promise<ClientResolution> {
         const config = { url, timeoutMs };
-        const verifier = new AuthSessionVerifier(config);
-        return verifier.verify(consts.sessionId);
+        const resolver = new AuthClientResolver(config);
+        return resolver.resolve(consts.sessionId);
     }
 
     it('returns the client id that Auth answers with', async () => {
         const session = { clientId: 'client-1', guest: true };
         answer = { status: 200, body: JSON.stringify(session) };
 
-        const check = await checkSession(authUrl, consts.answerTimeoutMs);
+        const resolution = await resolveClient(authUrl, consts.answerTimeoutMs);
 
-        const expectedCheck = { result: 'client', clientId: 'client-1' };
+        const expectedResolution = { result: 'client', clientId: 'client-1' };
         const expectedRequest = { url: '/api/v1/auth/validate', cookie: 'crossly_session=session-1' };
-        expect(check).to.deep.equal(expectedCheck);
+        expect(resolution).to.deep.equal(expectedResolution);
         expect(received).to.deep.equal(expectedRequest);
     });
 
     it('reports an invalid session when Auth answers 401', async () => {
         answer = consts.authAnswers.unauthorized;
 
-        const check = await checkSession(authUrl, consts.answerTimeoutMs);
+        const resolution = await resolveClient(authUrl, consts.answerTimeoutMs);
 
-        expect(check).to.deep.equal(sessionChecks.invalid);
+        expect(resolution).to.deep.equal(unresolvedClient.invalid);
     });
 
     it('reports Auth as unavailable when it answers with an error', async () => {
         answer = consts.authAnswers.failed;
 
-        const check = await checkSession(authUrl, consts.answerTimeoutMs);
+        const resolution = await resolveClient(authUrl, consts.answerTimeoutMs);
 
-        expect(check).to.deep.equal(sessionChecks.unavailable);
+        expect(resolution).to.deep.equal(unresolvedClient.unavailable);
     });
 
     it('reports Auth as unavailable when its answer has no client id', async () => {
         answer = consts.authAnswers.withoutClientId;
 
-        const check = await checkSession(authUrl, consts.answerTimeoutMs);
+        const resolution = await resolveClient(authUrl, consts.answerTimeoutMs);
 
-        expect(check).to.deep.equal(sessionChecks.unavailable);
+        expect(resolution).to.deep.equal(unresolvedClient.unavailable);
     });
 
     it('reports Auth as unavailable when it answers too slowly', async () => {
         server.removeAllListeners('request');
         server.on('request', (_req, res) => setTimeout(() => res.end('{}'), consts.slowAnswerMs));
 
-        const check = await checkSession(authUrl, consts.shortAnswerTimeoutMs);
+        const resolution = await resolveClient(authUrl, consts.shortAnswerTimeoutMs);
 
-        expect(check).to.deep.equal(sessionChecks.unavailable);
+        expect(resolution).to.deep.equal(unresolvedClient.unavailable);
     });
 
     it('reports Auth as unavailable when it cannot be reached', async () => {
-        const check = await checkSession(consts.unreachableAuthUrl, consts.answerTimeoutMs);
+        const resolution = await resolveClient(consts.unreachableAuthUrl, consts.answerTimeoutMs);
 
-        expect(check).to.deep.equal(sessionChecks.unavailable);
+        expect(resolution).to.deep.equal(unresolvedClient.unavailable);
     });
 });

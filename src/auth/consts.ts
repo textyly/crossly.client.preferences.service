@@ -8,7 +8,7 @@ export const sessionErrors = {
 
 export const validatePath = '/api/v1/auth/validate';
 
-export const sessionChecks = {
+export const unresolvedClient = {
     invalid: { result: 'invalid' },
     unavailable: { result: 'unavailable' },
 } as const;
