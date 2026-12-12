@@ -6,7 +6,7 @@
         "**/dist*": true,
         "**/package*.json": false,
         "**/node_modules": true,
-        "**/tsconfig*.json": true,
+        "**/tsconfig*.json": false,
         "**/.gitignore": true,
         "**/.github": false,
         "**/LICENSE": true,

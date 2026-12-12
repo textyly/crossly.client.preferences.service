@@ -16,6 +16,7 @@
   "include": [
     "tests/unit/**/*",
     "tests/integration/**/*",
+    "tests/db/**/*",
     "tests/support/**/*"
   ],
   "exclude": [
