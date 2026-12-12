@@ -19,9 +19,10 @@ export function createApp(repository: IPreferencesRepository, sessions: ISession
 
     const manager = new PreferencesManager(repository);
     const preferencesController = new PreferencesController(manager);
-    const clientRequired = requireClient(sessions);
-    app.use('/api/v1/preferences', clientRequired, preferencesController.router);
 
+    const clientRequired = requireClient(sessions);
+
+    app.use('/api/v1/preferences', clientRequired, preferencesController.router);
     app.use(handleErrors);
 
     return app;

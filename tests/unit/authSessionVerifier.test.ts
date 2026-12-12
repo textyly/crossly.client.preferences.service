@@ -1,61 +1,87 @@
 import { expect } from 'chai';
-import { createServer, type Server } from 'node:http';
+import * as consts from './consts.js';
 import type { AddressInfo } from 'node:net';
+import { createServer, type Server } from 'node:http';
+import { sessionChecks } from '../../src/auth/consts.js';
+import type { SessionCheck } from '../../src/auth/types.js';
+import type { AuthAnswer, ReceivedRequest } from './types.js';
 import { AuthSessionVerifier } from '../../src/auth/sessions.js';
 
 describe('AuthSessionVerifier', () => {
     let server: Server;
     let authUrl: string;
-    let reply: { status: number; body: string };
-    let received: { url?: string; cookie?: string };
+    let answer: AuthAnswer;
+    let received: ReceivedRequest;
 
     beforeEach(async () => {
         received = {};
         server = createServer((req, res) => {
             received = { url: req.url, cookie: req.headers.cookie };
-            res.writeHead(reply.status, { 'content-type': 'application/json' });
-            res.end(reply.body);
+            res.writeHead(answer.status, consts.jsonHeaders);
+            res.end(answer.body);
         });
         await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-        authUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+        const { port } = server.address() as AddressInfo;
+        authUrl = `http://127.0.0.1:${port}`;
     });
 
     afterEach(async () => {
         await new Promise<void>((resolve) => server.close(() => resolve()));
     });
 
+    function checkSession(url: string, timeoutMs: number): Promise<SessionCheck> {
+        const verifier = new AuthSessionVerifier(url, timeoutMs);
+        return verifier.verify(consts.sessionId);
+    }
+
     it('returns the client id that Auth answers with', async () => {
-        reply = { status: 200, body: JSON.stringify({ clientId: 'client-1', guest: true }) };
+        const session = { clientId: 'client-1', guest: true };
+        answer = { status: 200, body: JSON.stringify(session) };
 
-        const check = await new AuthSessionVerifier(authUrl, 2000).verify('session-1');
+        const check = await checkSession(authUrl, consts.answerTimeoutMs);
 
-        expect(check).to.deep.equal({ result: 'client', clientId: 'client-1' });
-        expect(received).to.deep.equal({ url: '/api/v1/auth/validate', cookie: 'crossly_session=session-1' });
+        const expectedCheck = { result: 'client', clientId: 'client-1' };
+        const expectedRequest = { url: '/api/v1/auth/validate', cookie: 'crossly_session=session-1' };
+        expect(check).to.deep.equal(expectedCheck);
+        expect(received).to.deep.equal(expectedRequest);
     });
 
     it('reports an invalid session when Auth answers 401', async () => {
-        reply = { status: 401, body: '{}' };
-        expect(await new AuthSessionVerifier(authUrl, 2000).verify('session-1')).to.deep.equal({ result: 'invalid' });
+        answer = consts.authAnswers.unauthorized;
+
+        const check = await checkSession(authUrl, consts.answerTimeoutMs);
+
+        expect(check).to.deep.equal(sessionChecks.invalid);
     });
 
     it('reports Auth as unavailable when it answers with an error', async () => {
-        reply = { status: 500, body: '{}' };
-        expect(await new AuthSessionVerifier(authUrl, 2000).verify('session-1')).to.deep.equal({ result: 'unavailable' });
+        answer = consts.authAnswers.failed;
+
+        const check = await checkSession(authUrl, consts.answerTimeoutMs);
+
+        expect(check).to.deep.equal(sessionChecks.unavailable);
     });
 
     it('reports Auth as unavailable when its answer has no client id', async () => {
-        reply = { status: 200, body: '{}' };
-        expect(await new AuthSessionVerifier(authUrl, 2000).verify('session-1')).to.deep.equal({ result: 'unavailable' });
+        answer = consts.authAnswers.withoutClientId;
+
+        const check = await checkSession(authUrl, consts.answerTimeoutMs);
+
+        expect(check).to.deep.equal(sessionChecks.unavailable);
     });
 
     it('reports Auth as unavailable when it answers too slowly', async () => {
         server.removeAllListeners('request');
-        server.on('request', (_req, res) => setTimeout(() => res.end('{}'), 500));
-        expect(await new AuthSessionVerifier(authUrl, 50).verify('session-1')).to.deep.equal({ result: 'unavailable' });
+        server.on('request', (_req, res) => setTimeout(() => res.end('{}'), consts.slowAnswerMs));
+
+        const check = await checkSession(authUrl, consts.shortAnswerTimeoutMs);
+
+        expect(check).to.deep.equal(sessionChecks.unavailable);
     });
 
     it('reports Auth as unavailable when it cannot be reached', async () => {
-        const unreachable = new AuthSessionVerifier('http://127.0.0.1:1', 2000);
-        expect(await unreachable.verify('session-1')).to.deep.equal({ result: 'unavailable' });
+        const check = await checkSession(consts.unreachableAuthUrl, consts.answerTimeoutMs);
+
+        expect(check).to.deep.equal(sessionChecks.unavailable);
     });
 });

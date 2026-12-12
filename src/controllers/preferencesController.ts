@@ -1,5 +1,5 @@
 import { Router, type Response } from 'express';
-import { noPreferencesSaved } from './types.js';
+import { noPreferencesSaved } from './consts.js';
 import type { SessionRequest } from '../auth/types.js';
 import type { IPreferencesManager } from '../managers/types.js';
 import { validatePreferences } from '../validation/validatePreferences.js';
@@ -9,12 +9,12 @@ export class PreferencesController {
     public readonly router: Router = Router();
 
     public constructor(private readonly manager: IPreferencesManager) {
-        this.router.get('/', this.get);
-        this.router.put('/', validatePreferences, this.save);
-        this.router.delete('/', this.delete);
+        this.router.get('/', this.get.bind(this));
+        this.router.put('/', validatePreferences, this.save.bind(this));
+        this.router.delete('/', this.delete.bind(this));
     }
 
-    private readonly get = async (req: SessionRequest, res: Response): Promise<void> => {
+    private async get(req: SessionRequest, res: Response): Promise<void> {
         const clientId = req.clientId as string;
         const preferences = await this.manager.get(clientId);
 
@@ -24,20 +24,20 @@ export class PreferencesController {
         }
 
         res.json(preferences);
-    };
+    }
 
-    private readonly save = async (req: SessionRequest, res: Response): Promise<void> => {
+    private async save(req: SessionRequest, res: Response): Promise<void> {
         const clientId = req.clientId as string;
         const preferences = req.body as ClientPreferences;
         const saved = await this.manager.save(clientId, preferences);
 
         res.json(saved);
-    };
+    }
 
-    private readonly delete = async (req: SessionRequest, res: Response): Promise<void> => {
+    private async delete(req: SessionRequest, res: Response): Promise<void> {
         const clientId = req.clientId as string;
         await this.manager.delete(clientId);
 
         res.status(204).end();
-    };
+    }
 }

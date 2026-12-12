@@ -10,7 +10,8 @@ export class PreferencesManager implements IPreferencesManager {
     }
 
     public async save(clientId: string, preferences: ClientPreferences): Promise<ClientPreferences> {
-        return this.repository.save(clientId, { theme: preferences.theme });
+        const stored = { theme: preferences.theme };
+        return this.repository.save(clientId, stored);
     }
 
     public async delete(clientId: string): Promise<void> {

@@ -1,13 +1,16 @@
+import type pg from 'pg';
 import { expect } from 'chai';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type pg from 'pg';
+import * as consts from './consts.js';
+import * as queries from './queries.js';
 import { runMigrations } from '../../src/db/migrate.js';
-import { createPool, createTestDatabase, type TestDatabase } from '../support/testDatabase.js';
+import type { TestDatabase } from '../support/types.js';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { createPool, createTestDatabase } from '../support/testDatabase.js';
 
 describe('runMigrations', function () {
-    this.timeout(20000);
+    this.timeout(consts.databaseTestTimeoutMs);
 
     let database: TestDatabase;
     let directory: string;
@@ -20,38 +23,46 @@ describe('runMigrations', function () {
     }
 
     async function migration(name: string, sql: string): Promise<void> {
-        await writeFile(join(directory, name), sql);
+        const path = join(directory, name);
+        await writeFile(path, sql);
     }
 
     async function ledger(pool: pg.Pool): Promise<string[]> {
-        const { rows } = await pool.query<{ name: string }>('SELECT name FROM schema_migrations ORDER BY name');
+        const { rows } = await pool.query<{ name: string }>(queries.selectLedger);
         return rows.map((row) => row.name);
     }
 
     beforeEach(async () => {
         database = await createTestDatabase();
-        directory = await mkdtemp(join(tmpdir(), 'migrations-'));
+        const temporary = tmpdir();
+        const prefix = join(temporary, consts.temporaryFolderPrefix);
+        directory = await mkdtemp(prefix);
     });
 
     afterEach(async () => {
-        await Promise.all(pools.splice(0).map((pool) => pool.end()));
+        const closing = pools.splice(0).map((pool) => pool.end());
+        await Promise.all(closing);
         await database.drop();
-        await rm(directory, { recursive: true, force: true });
+        await rm(directory, consts.removeFolder);
     });
 
     it('applies the files in name order and records each one', async () => {
         await migration('0010-tenth.sql', "INSERT INTO steps (name) VALUES ('tenth');");
         await migration('0002-second.sql', "INSERT INTO steps (name) VALUES ('second');");
-        await migration('0001-first.sql', 'CREATE TABLE steps (id SERIAL PRIMARY KEY, name TEXT NOT NULL);');
+        await migration('0001-first.sql', 'CREATE TABLE steps (id SERIAL, name TEXT NOT NULL);');
         await migration('notes.txt', 'not a migration');
         const pool = newPool();
 
         const applied = await runMigrations(pool, directory);
 
-        expect(applied).to.deep.equal(['0001-first.sql', '0002-second.sql', '0010-tenth.sql']);
-        expect(await ledger(pool)).to.deep.equal(applied);
-        const { rows } = await pool.query<{ name: string }>('SELECT name FROM steps ORDER BY id');
-        expect(rows.map((row) => row.name)).to.deep.equal(['second', 'tenth']);
+        const expectedFiles = ['0001-first.sql', '0002-second.sql', '0010-tenth.sql'];
+        const expectedSteps = ['second', 'tenth'];
+        const recorded = await ledger(pool);
+        const { rows } = await pool.query<{ name: string }>(queries.selectSteps);
+        const steps = rows.map((row) => row.name);
+        expect(applied).to.deep.equal(expectedFiles);
+        expect(recorded).to.deep.equal(applied);
+        expect(steps).to.deep.equal(expectedSteps);
     });
 
     it('applies nothing on a second run', async () => {
@@ -59,18 +70,33 @@ describe('runMigrations', function () {
         const pool = newPool();
         await runMigrations(pool, directory);
 
-        expect(await runMigrations(pool, directory)).to.deep.equal([]);
-        expect(await ledger(pool)).to.deep.equal(['0001-first.sql']);
+        const applied = await runMigrations(pool, directory);
+
+        const recorded = await ledger(pool);
+        const nothing: string[] = [];
+        const expected = ['0001-first.sql'];
+        expect(applied).to.deep.equal(nothing);
+        expect(recorded).to.deep.equal(expected);
     });
 
     it('applies each migration exactly once when five instances start at the same time', async () => {
         await migration('0001-slow.sql', 'SELECT pg_sleep(0.5); CREATE TABLE once (id INT);');
         await migration('0002-more.sql', 'CREATE TABLE twice (id INT);');
+        const instances = [1, 2, 3, 4, 5];
+        const startInstance = () => {
+            const pool = newPool();
+            return runMigrations(pool, directory);
+        };
+        const running = instances.map(startInstance);
 
-        const results = await Promise.all([1, 2, 3, 4, 5].map(() => runMigrations(newPool(), directory)));
+        const results = await Promise.all(running);
 
-        expect(results.flat().sort()).to.deep.equal(['0001-slow.sql', '0002-more.sql']);
-        expect(await ledger(newPool())).to.deep.equal(['0001-slow.sql', '0002-more.sql']);
+        const applied = results.flat().sort();
+        const observer = newPool();
+        const recorded = await ledger(observer);
+        const expected = ['0001-slow.sql', '0002-more.sql'];
+        expect(applied).to.deep.equal(expected);
+        expect(recorded).to.deep.equal(expected);
     });
 
     it('rolls back a failing migration and records nothing for it', async () => {
@@ -78,31 +104,26 @@ describe('runMigrations', function () {
         await migration('0002-broken.sql', 'CREATE TABLE half (id INT); SELECT * FROM missing_table;');
         const pool = newPool();
 
-        let failure: unknown;
-        try {
-            await runMigrations(pool, directory);
-        } catch (error) {
-            failure = error;
-        }
+        const failure = await runMigrations(pool, directory).catch((error: unknown) => error);
 
+        const recorded = await ledger(pool);
+        const expected = ['0001-first.sql'];
+        const { rows } = await pool.query(queries.selectHalfTable);
         expect(failure).to.be.instanceOf(Error);
-        expect(await ledger(pool)).to.deep.equal(['0001-first.sql']);
-        const { rows } = await pool.query("SELECT to_regclass('half') AS half");
+        expect(recorded).to.deep.equal(expected);
         expect(rows[0].half).to.equal(null);
     });
 
     it('keeps a migration only if its ledger row is saved too', async () => {
-        await migration('0001-unrecordable.sql', `
-            CREATE TABLE made (id INT);
-            CREATE FUNCTION refuse() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'refused'; END $$;
-            CREATE TRIGGER refuse BEFORE INSERT ON schema_migrations FOR EACH ROW EXECUTE FUNCTION refuse();
-        `);
+        await migration('0001-unrecordable.sql', queries.refuseLedgerRows);
         const pool = newPool();
 
         await runMigrations(pool, directory).catch(() => undefined);
 
-        expect(await ledger(pool)).to.deep.equal([]);
-        const { rows } = await pool.query("SELECT to_regclass('made') AS made");
+        const recorded = await ledger(pool);
+        const nothing: string[] = [];
+        const { rows } = await pool.query(queries.selectMadeTable);
+        expect(recorded).to.deep.equal(nothing);
         expect(rows[0].made).to.equal(null);
     });
 
@@ -111,10 +132,15 @@ describe('runMigrations', function () {
         await migration('0002-second.sql', 'SELECT * FROM missing_table;');
         const failing = newPool();
         await runMigrations(failing, directory).catch(() => undefined);
-
         await migration('0002-second.sql', 'CREATE TABLE second (id INT);');
+        const other = newPool();
 
-        expect(await runMigrations(newPool(), directory)).to.deep.equal(['0002-second.sql']);
-        expect(await ledger(failing)).to.deep.equal(['0001-first.sql', '0002-second.sql']);
+        const applied = await runMigrations(other, directory);
+
+        const recorded = await ledger(failing);
+        const expectedApplied = ['0002-second.sql'];
+        const expectedRecorded = ['0001-first.sql', '0002-second.sql'];
+        expect(applied).to.deep.equal(expectedApplied);
+        expect(recorded).to.deep.equal(expectedRecorded);
     });
 });

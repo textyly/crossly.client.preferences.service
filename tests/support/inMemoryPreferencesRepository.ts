@@ -1,5 +1,5 @@
-import type { ClientPreferences } from '@textyly/crossly-client-preferences-contracts';
 import type { IPreferencesRepository } from '../../src/repository/types.js';
+import type { ClientPreferences } from '@textyly/crossly-client-preferences-contracts';
 
 export class InMemoryPreferencesRepository implements IPreferencesRepository {
     private readonly store: Map<string, ClientPreferences> = new Map();
@@ -10,7 +10,9 @@ export class InMemoryPreferencesRepository implements IPreferencesRepository {
     }
 
     public async save(clientId: string, preferences: ClientPreferences): Promise<ClientPreferences> {
-        this.store.set(clientId, { ...preferences });
+        const stored = { ...preferences };
+        this.store.set(clientId, stored);
+
         return { ...preferences };
     }
 
@@ -18,5 +20,7 @@ export class InMemoryPreferencesRepository implements IPreferencesRepository {
         return this.store.delete(clientId);
     }
 
-    public async checkConnection(): Promise<void> {}
+    public async ready(): Promise<boolean> {
+        return true;
+    }
 }

@@ -1,11 +1,18 @@
+import { errorAnswers } from './consts.js';
+import type { FailureWithStatus } from './types.js';
 import type { NextFunction, Request, Response } from 'express';
 
 export function handleErrors(error: unknown, _req: Request, res: Response, _next: NextFunction): void {
-    const status = (error as { status?: unknown }).status;
-    if (typeof status === 'number' && status >= 400 && status < 500) {
-        res.status(status).json({ error: 'bad request' });
+    const { status } = error as FailureWithStatus;
+    if (isClientError(status)) {
+        res.status(status).json(errorAnswers.badRequest);
         return;
     }
+
     console.error(error);
-    res.status(500).json({ error: 'internal error' });
+    res.status(500).json(errorAnswers.internal);
+}
+
+function isClientError(status: unknown): status is number {
+    return typeof status === 'number' && status >= 400 && status < 500;
 }

@@ -1,27 +1,33 @@
-import { settingNames, type Config } from './types.js';
+import type { Config, Environment, Range } from './types.js';
+import { portRange, settingNames, timeoutMsRange } from './consts.js';
 
-function wholeNumber(env: Record<string, string | undefined>, name: string, min: number, max: number): number {
-    const value = Number(env[name]);
-    if (!Number.isInteger(value) || value < min || value > max) {
-        throw new Error(`${name} must be a whole number from ${min} to ${max}, got "${env[name]}"`);
-    }
-    return value;
-}
-
-export function loadConfig(env: Record<string, string | undefined>): Config {
+export function loadConfig(env: Environment): Config {
     const missing = settingNames.filter((name) => !env[name]);
     if (missing.length > 0) {
-        throw new Error(`Missing environment variables: ${missing.join(', ')}. They are listed in .env.example`);
+        const names = missing.join(', ');
+        const message = `Missing environment variables: ${names}. They are listed in .env.example`;
+        throw new Error(message);
     }
 
     const config: Config = {
-        port: wholeNumber(env, 'PORT', 1, 65535),
+        port: wholeNumber(env, 'PORT', portRange),
         databaseUrl: env.DATABASE_URL as string,
-        databaseConnectTimeoutMs: wholeNumber(env, 'DATABASE_CONNECT_TIMEOUT_MS', 1, 600000),
-        databaseQueryTimeoutMs: wholeNumber(env, 'DATABASE_QUERY_TIMEOUT_MS', 1, 600000),
+        databaseConnectTimeoutMs: wholeNumber(env, 'DATABASE_CONNECT_TIMEOUT_MS', timeoutMsRange),
+        databaseQueryTimeoutMs: wholeNumber(env, 'DATABASE_QUERY_TIMEOUT_MS', timeoutMsRange),
         authUrl: env.AUTH_URL as string,
-        authTimeoutMs: wholeNumber(env, 'AUTH_TIMEOUT_MS', 1, 600000),
+        authTimeoutMs: wholeNumber(env, 'AUTH_TIMEOUT_MS', timeoutMsRange),
     };
 
     return config;
+}
+
+function wholeNumber(env: Environment, name: string, range: Range): number {
+    const value = Number(env[name]);
+    if (!Number.isInteger(value) || value < range.min || value > range.max) {
+        const expected = `a whole number from ${range.min} to ${range.max}`;
+        const message = `${name} must be ${expected}, got "${env[name]}"`;
+        throw new Error(message);
+    }
+
+    return value;
 }

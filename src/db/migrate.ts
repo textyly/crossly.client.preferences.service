@@ -1,42 +1,62 @@
-import type { Pool } from 'pg';
 import { join } from 'node:path';
-import { migrationLockKey } from './types.js';
+import * as queries from './queries.js';
+import type { Pool, PoolClient } from 'pg';
+import { migrationLockKey } from './consts.js';
+import type { AppliedMigration } from './types.js';
 import { readdir, readFile } from 'node:fs/promises';
 
 export async function runMigrations(pool: Pool, directory: string): Promise<string[]> {
     const client = await pool.connect();
     try {
-        await client.query('SELECT pg_advisory_lock($1)', [migrationLockKey]);
-        try {
-            await client.query(
-                `CREATE TABLE IF NOT EXISTS schema_migrations (
-                    name       TEXT PRIMARY KEY,
-                    applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
-                )`,
-            );
-            const { rows } = await client.query<{ name: string }>('SELECT name FROM schema_migrations');
-            const applied = new Set(rows.map((row) => row.name));
-            const files = (await readdir(directory)).filter((file) => file.endsWith('.sql')).sort();
-
-            const newlyApplied: string[] = [];
-            for (const file of files.filter((name) => !applied.has(name))) {
-                const sql = await readFile(join(directory, file), 'utf8');
-                await client.query('BEGIN');
-                try {
-                    await client.query(sql);
-                    await client.query('INSERT INTO schema_migrations (name) VALUES ($1)', [file]);
-                    await client.query('COMMIT');
-                } catch (error) {
-                    await client.query('ROLLBACK');
-                    throw error;
-                }
-                newlyApplied.push(file);
-            }
-            return newlyApplied;
-        } finally {
-            await client.query('SELECT pg_advisory_unlock($1)', [migrationLockKey]);
-        }
+        return await migrateWithLock(client, directory);
     } finally {
         client.release();
+    }
+}
+
+async function migrateWithLock(client: PoolClient, directory: string): Promise<string[]> {
+    const lock = [migrationLockKey];
+    await client.query(queries.lockMigrations, lock);
+    try {
+        return await applyPending(client, directory);
+    } finally {
+        await client.query(queries.unlockMigrations, lock);
+    }
+}
+
+async function applyPending(client: PoolClient, directory: string): Promise<string[]> {
+    const pending = await findPending(client, directory);
+    for (const file of pending) {
+        await applyFile(client, directory, file);
+    }
+
+    return pending;
+}
+
+async function findPending(client: PoolClient, directory: string): Promise<string[]> {
+    await client.query(queries.createLedger);
+    const { rows } = await client.query<AppliedMigration>(queries.selectApplied);
+    const names = rows.map((row) => row.name);
+    const applied = new Set(names);
+
+    const entries = await readdir(directory);
+    const files = entries.filter((entry) => entry.endsWith('.sql')).sort();
+
+    return files.filter((file) => !applied.has(file));
+}
+
+async function applyFile(client: PoolClient, directory: string, file: string): Promise<void> {
+    const path = join(directory, file);
+    const sql = await readFile(path, 'utf8');
+
+    await client.query(queries.beginTransaction);
+    try {
+        const values = [file];
+        await client.query(sql);
+        await client.query(queries.recordApplied, values);
+        await client.query(queries.commitTransaction);
+    } catch (error) {
+        await client.query(queries.rollbackTransaction);
+        throw error;
     }
 }

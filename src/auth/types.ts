@@ -1,7 +1,5 @@
 import type { Request } from 'express';
 
-export const SESSION_COOKIE = 'crossly_session';
-
 export type SessionCheck =
     | { result: 'client'; clientId: string }
     | { result: 'invalid' }
