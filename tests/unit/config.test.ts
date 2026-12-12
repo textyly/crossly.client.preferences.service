@@ -56,10 +56,10 @@ describe('setting names', () => {
         expect(namesIn('.env.example')).to.deep.equal([...settingNames].sort());
     });
 
-    it('deploy/k8s/config.env only uses settings the code reads', () => {
-        if (!existsSync('deploy/k8s/config.env')) {
+    it('deploy/config.env only uses settings the code reads', () => {
+        if (!existsSync('deploy/config.env')) {
             return;
         }
-        expect(settingNames).to.include.members(namesIn('deploy/k8s/config.env'));
+        expect(settingNames).to.include.members(namesIn('deploy/config.env'));
     });
 });
