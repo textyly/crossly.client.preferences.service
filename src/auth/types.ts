@@ -1,3 +1,5 @@
+import type { Request } from 'express';
+
 export const SESSION_COOKIE = 'crossly_session';
 
 export type SessionCheck =
@@ -9,10 +11,6 @@ export interface ISessionVerifier {
     verify(sessionId: string): Promise<SessionCheck>;
 }
 
-declare global {
-    namespace Express {
-        interface Request {
-            clientId?: string;
-        }
-    }
+export interface SessionRequest extends Request {
+    clientId?: string;
 }

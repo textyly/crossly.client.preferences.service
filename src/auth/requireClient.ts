@@ -1,8 +1,8 @@
-import { SESSION_COOKIE, type ISessionVerifier } from './types.js';
-import type { NextFunction, Request, RequestHandler, Response } from 'express';
+import type { NextFunction, RequestHandler, Response } from 'express';
+import { SESSION_COOKIE, type ISessionVerifier, type SessionRequest } from './types.js';
 
 export function requireClient(sessions: ISessionVerifier): RequestHandler {
-    return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    return async (req: SessionRequest, res: Response, next: NextFunction): Promise<void> => {
         const sessionId: unknown = req.cookies?.[SESSION_COOKIE];
         if (typeof sessionId !== 'string' || sessionId.length === 0) {
             res.status(401).json({ error: 'no session' });
