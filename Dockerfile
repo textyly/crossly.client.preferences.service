@@ -13,6 +13,7 @@ RUN npm run compile
 RUN npm prune --omit=dev --ignore-scripts
 
 FROM node:26-alpine
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ENV NODE_ENV=production
 WORKDIR /app
 
