@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:19-alpine
+        image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
         env:
           POSTGRES_PASSWORD: test
         ports:
@@ -93,7 +93,7 @@ jobs:
           docker network create smoke
           docker run -d --name postgres --network smoke \
             -e POSTGRES_USER=preferences -e POSTGRES_PASSWORD=smoke -e POSTGRES_DB=preferences \
-            postgres:19-alpine
+            postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
           docker run -d --name auth --network smoke node:26-alpine node -e "$AUTH_STAND_IN"
 
           start() {
@@ -145,6 +145,15 @@ jobs:
           docker logs one | grep -q 'shutting down'
 
           docker rm -f one two auth postgres
+
+      - name: Scan the image for known vulnerabilities
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: crossly-preferences:smoke
+          severity-cutoff: high
+          only-fixed: true
+          fail-build: true
+          output-format: table
 
       - name: Check that the manifests render
         run: kubectl kustomize deploy > /dev/null
