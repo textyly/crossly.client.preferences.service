@@ -1,21 +1,18 @@
-import { AuthSessionVerifier } from './auth/sessions.js';
 import { loadConfig } from './config.js';
 import { createApp } from './createApp.js';
-import { prepareDatabase } from './db/prepareDatabase.js';
 import { handleShutdown } from './handleShutdown.js';
+import { AuthSessionVerifier } from './auth/sessions.js';
+import { prepareDatabase } from './db/prepareDatabase.js';
 import { PostgresPreferencesRepository } from './repository/postgresPreferencesRepository.js';
 
 const config = loadConfig(process.env);
+const dbPool = await prepareDatabase(config);
+const repository = new PostgresPreferencesRepository(dbPool);
+const verifier = new AuthSessionVerifier(config.authUrl, config.authTimeoutMs);
 
-const pool = await prepareDatabase(config);
-
-const app = createApp(
-    new PostgresPreferencesRepository(pool),
-    new AuthSessionVerifier(config.authUrl, config.authTimeoutMs),
-);
-
+const app = createApp(repository, verifier);
 const server = app.listen(config.port, () => {
     console.log(`listening on port ${config.port}`);
 });
 
-handleShutdown(server, pool);
+handleShutdown(server, dbPool);
