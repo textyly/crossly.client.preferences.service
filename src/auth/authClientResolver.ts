@@ -1,25 +1,25 @@
-import { SESSION_COOKIE, sessionChecks, validatePath } from './consts.js';
-import type { AuthConfig, ISessionVerifier, SessionCheck } from './types.js';
+import { SESSION_COOKIE, unresolvedClient, validatePath } from './consts.js';
 import type { SessionResponse } from '@textyly/crossly-client-auth-contracts';
+import type { AuthConfig, IClientResolver, ClientResolution } from './types.js';
 
-export class AuthSessionVerifier implements ISessionVerifier {
+export class AuthClientResolver implements IClientResolver {
     public constructor(private readonly config: AuthConfig) {}
 
-    public async verify(sessionId: string): Promise<SessionCheck> {
+    public async resolve(sessionId: string): Promise<ClientResolution> {
         const response = await this.askAuth(sessionId);
         if (!response) {
-            return sessionChecks.unavailable;
+            return unresolvedClient.unavailable;
         }
         if (response.status === 401) {
-            return sessionChecks.invalid;
+            return unresolvedClient.invalid;
         }
         if (!response.ok) {
-            return sessionChecks.unavailable;
+            return unresolvedClient.unavailable;
         }
 
         const clientId = await this.readClientId(response);
         if (!clientId) {
-            return sessionChecks.unavailable;
+            return unresolvedClient.unavailable;
         }
 
         return { result: 'client', clientId };

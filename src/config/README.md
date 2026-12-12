@@ -1,6 +1,6 @@
 # Settings
 
-`loadConfig.ts` is the only code that reads settings. `src/app.ts` passes it `process.env`; it checks every value and stops the service when one is missing or wrong. It never opens a file: whatever starts the service fills the environment. Each part gets only its own settings: `server`, `db` and `auth`, typed in the folder that uses them. The names of the settings are listed in `consts.ts`, and `logConfig.ts` prints their values at startup.
+`loadConfig.ts` is the only code that reads settings. `src/main.ts` passes it `process.env`; it checks every value and stops the service when one is missing or wrong. It never opens a file: whatever starts the service fills the environment. Each part gets only its own settings: `server`, `db` and `auth`, typed in the folder that uses them. The names of the settings are listed in `consts.ts`, and `logConfig.ts` prints their values at startup.
 
 ## Where the values come from
 

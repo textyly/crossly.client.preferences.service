@@ -1,8 +1,8 @@
 import { SESSION_COOKIE, sessionErrors } from './consts.js';
-import type { ISessionVerifier, SessionRequest } from './types.js';
+import type { IClientResolver, SessionRequest } from './types.js';
 import type { NextFunction, RequestHandler, Response } from 'express';
 
-export function requireClient(sessions: ISessionVerifier): RequestHandler {
+export function requireClient(resolver: IClientResolver): RequestHandler {
     return async (req: SessionRequest, res: Response, next: NextFunction): Promise<void> => {
         const sessionId: unknown = req.cookies?.[SESSION_COOKIE];
         if (!isSessionId(sessionId)) {
@@ -10,17 +10,17 @@ export function requireClient(sessions: ISessionVerifier): RequestHandler {
             return;
         }
 
-        const check = await sessions.verify(sessionId);
-        if (check.result === 'invalid') {
+        const resolution = await resolver.resolve(sessionId);
+        if (resolution.result === 'invalid') {
             res.status(401).json(sessionErrors.invalid);
             return;
         }
-        if (check.result === 'unavailable') {
+        if (resolution.result === 'unavailable') {
             res.status(503).json(sessionErrors.unavailable);
             return;
         }
 
-        req.clientId = check.clientId;
+        req.clientId = resolution.clientId;
         next();
     };
 }

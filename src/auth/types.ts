@@ -5,13 +5,13 @@ export type AuthConfig = {
     timeoutMs: number;
 };
 
-export type SessionCheck =
+export type ClientResolution =
     | { result: 'client'; clientId: string }
     | { result: 'invalid' }
     | { result: 'unavailable' };
 
-export interface ISessionVerifier {
-    verify(sessionId: string): Promise<SessionCheck>;
+export interface IClientResolver {
+    resolve(sessionId: string): Promise<ClientResolution>;
 }
 
 export interface SessionRequest extends Request {

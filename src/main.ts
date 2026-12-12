@@ -1,10 +1,9 @@
-import { createApp } from './createApp.js';
-import { HttpServer } from './httpServer.js';
 import { Application } from './application.js';
 import { logConfig } from './config/logConfig.js';
 import { loadConfig } from './config/loadConfig.js';
-import { AuthSessionVerifier } from './auth/sessions.js';
+import { createApp as createServer } from './createApp.js';
 import { PostgresDatabase } from './db/postgresDatabase.js';
+import { AuthClientResolver } from './auth/authClientResolver.js';
 import { PostgresPreferencesRepository } from './repository/postgresPreferencesRepository.js';
 
 console.log(`bootstrapping the service...`);
@@ -14,11 +13,10 @@ logConfig(config);
 
 const database = new PostgresDatabase(config.db);
 const repository = new PostgresPreferencesRepository(database.pool);
-const verifier = new AuthSessionVerifier(config.auth);
-const app = createApp(repository, verifier);
+const resolver = new AuthClientResolver(config.auth);
+const server = createServer(repository, resolver);
 
 console.log(`bootstrapping the service... done`);
 
-const server = new HttpServer(app, config.server);
-const application = new Application(database, server);
+const application = new Application(database, server, config.server);
 await application.start();
