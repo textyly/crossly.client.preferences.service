@@ -30,7 +30,8 @@ describe('AuthSessionVerifier', () => {
     });
 
     function checkSession(url: string, timeoutMs: number): Promise<SessionCheck> {
-        const verifier = new AuthSessionVerifier(url, timeoutMs);
+        const config = { url, timeoutMs };
+        const verifier = new AuthSessionVerifier(config);
         return verifier.verify(consts.sessionId);
     }
 

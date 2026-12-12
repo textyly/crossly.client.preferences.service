@@ -2,12 +2,13 @@ import { expect } from 'chai';
 import request from 'supertest';
 import { darkTheme } from '../support/consts.js';
 import { createApp } from '../../src/createApp.js';
+import { errorAnswers } from '../../src/errors/consts.js';
 import { StandInSessions } from '../support/standInSessions.js';
 import { validationErrors } from '../../src/validation/consts.js';
 import type { IPreferencesRepository } from '../../src/repository/types.js';
 import { healthAnswers, noPreferencesSaved } from '../../src/controllers/consts.js';
 import { InMemoryPreferencesRepository } from '../support/inMemoryPreferencesRepository.js';
-import { cookies, emptyBody, preferencesPath, storageDown, unknownTheme } from './consts.js';
+import { cookies, databaseGone, emptyBody, preferencesPath, storageDown, unknownTheme } from './consts.js';
 
 describe('preferences API', () => {
     let app: ReturnType<typeof createApp>;
@@ -126,6 +127,29 @@ describe('preferences API', () => {
             .send('{not json');
 
         expect(response.status).to.equal(400);
+    });
+
+    it('answers 503 when the database cannot be used', async () => {
+        const fail = () => Promise.reject(databaseGone);
+        const unavailable: IPreferencesRepository = {
+            get: fail,
+            save: fail,
+            delete: fail,
+            ready: () => Promise.resolve(false),
+        };
+        const sessions = new StandInSessions();
+        app = createApp(unavailable, sessions);
+
+        const originalError = console.error;
+        console.error = () => {};
+        try {
+            const found = await read(cookies.userOne);
+
+            expect(found.status).to.equal(503);
+            expect(found.body).to.deep.equal(errorAnswers.unavailable);
+        } finally {
+            console.error = originalError;
+        }
     });
 
     it('answers 500 when storage fails, and keeps serving', async () => {

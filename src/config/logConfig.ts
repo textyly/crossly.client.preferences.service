@@ -2,8 +2,9 @@ import type { Config } from './types.js';
 import { hiddenSecret } from './consts.js';
 
 export function logConfig(config: Config): void {
-    const databaseUrl = hidePassword(config.databaseUrl);
-    const printable = { ...config, databaseUrl };
+    const url = hidePassword(config.db.url);
+    const db = { ...config.db, url };
+    const printable = { ...config, db };
     const line = JSON.stringify(printable);
 
     console.log(`config: ${line}`);

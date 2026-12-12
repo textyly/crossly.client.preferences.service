@@ -12,11 +12,15 @@ export const externalLink = /^([a-z]+:|#)/i;
 
 export const sampleConfig: Config = {
     port: 8080,
-    databaseUrl: 'postgres://app:pw@db:5432/preferences',
-    databaseConnectTimeoutMs: 5000,
-    databaseQueryTimeoutMs: 5000,
-    authUrl: 'http://auth:8080',
-    authTimeoutMs: 2000,
+    db: {
+        url: 'postgres://app:pw@db:5432/preferences',
+        connectTimeoutMs: 5000,
+        queryTimeoutMs: 5000,
+    },
+    auth: {
+        url: 'http://auth:8080',
+        timeoutMs: 2000,
+    },
 };
 
 export const sessionId = 'session-1';

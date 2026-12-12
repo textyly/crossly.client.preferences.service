@@ -14,13 +14,14 @@ describe('logConfig', () => {
     it('hides the whole address when it cannot be read', () => {
         const line = logged('host=db password=topsecret');
 
-        expect(line).to.include('"databaseUrl":"***"');
+        expect(line).to.include('"url":"***"');
         expect(line).not.to.include('secret');
     });
 });
 
 function logged(databaseUrl: string): string {
-    const config = { ...sampleConfig, databaseUrl };
+    const db = { ...sampleConfig.db, url: databaseUrl };
+    const config = { ...sampleConfig, db };
     const lines: string[] = [];
     const originalLog = console.log;
     console.log = (line: string) => lines.push(line);

@@ -1,12 +1,11 @@
-import type { Pool } from 'pg';
 import type { Server } from 'node:http';
+import type { IDatabase } from './db/types.js';
 
-export function handleShutdown(server: Server, dbPool: Pool): void {
+export function handleShutdown(server: Server, database: IDatabase): void {
     process.once('SIGTERM', () => {
         console.log('shutting down...');
         server.close(() => {
-            console.log('closing db pool...');
-            void dbPool.end();
+            void database.stop();
         });
     });
 }

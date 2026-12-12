@@ -1,10 +1,10 @@
+import type { DbConfig } from '../db/types.js';
+import type { AuthConfig } from '../auth/types.js';
+
 export type Config = {
     port: number;
-    databaseUrl: string;
-    databaseConnectTimeoutMs: number;
-    databaseQueryTimeoutMs: number;
-    authUrl: string;
-    authTimeoutMs: number;
+    db: DbConfig;
+    auth: AuthConfig;
 };
 
 export type Environment = Record<string, string | undefined>;

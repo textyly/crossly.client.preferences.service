@@ -43,7 +43,7 @@ One import per line, the shortest line first. Import from a file only once; when
 ```ts
 import { loadConfig } from './config/loadConfig.js';
 import { handleShutdown } from './handleShutdown.js';
-import { prepareDatabase } from './db/prepareDatabase.js';
+import { PostgresDatabase } from './db/postgresDatabase.js';
 ```
 
 ### 3. Name it, then pass it
@@ -54,7 +54,7 @@ Fine inside the brackets: a callback, `.bind(this)`, a call with no arguments su
 
 ```ts
 const repository = new PostgresPreferencesRepository(pool);
-const verifier = new AuthSessionVerifier(config.authUrl, config.authTimeoutMs);
+const verifier = new AuthSessionVerifier(config.auth);
 const app = createApp(repository, verifier);
 ```
 
@@ -81,7 +81,7 @@ this.router.get('/', this.get.bind(this));
 These touch several folders.
 
 **Add a setting**
-1. Name it in `src/config/consts.ts` and `src/config/types.ts`, then read and check it in [`src/config/`](src/config/README.md).
+1. Name it in `src/config/consts.ts` and in the type of the part that uses it, then read and check it in [`src/config/`](src/config/README.md).
 2. Add it to `.env.example` with a value that works for development.
 3. If it is not secret, add it to `deploy/config.env`. If it is, hide it in `src/config/logConfig.ts`.
 4. Expect it in `tests/unit/config.test.ts`. CI reads `deploy/config.env`, so a private setting is the only one to add in `.github/workflows/ci.yml`.

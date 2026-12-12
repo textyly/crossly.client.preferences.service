@@ -15,17 +15,6 @@
             "skipFiles": [
                 "<node_internals>/**"
             ],
-            "outFiles": [
-                "${workspaceFolder}/dist/**/*.js"
-            ],
-            "sourceMaps": true,
-            "sourceMapPathOverrides": {
-                "../src/*": "${workspaceFolder}/src/*"
-            },
-            "resolveSourceMapLocations": [
-                "${workspaceFolder}/**",
-                "!**/node_modules/**"
-            ],
             "preLaunchTask": "setup"
         },
         {
@@ -46,19 +35,7 @@
             "skipFiles": [
                 "<node_internals>/**"
             ],
-            "outFiles": [
-                "${workspaceFolder}/dist-tests/**/*.js"
-            ],
-            "sourceMaps": true,
-            "sourceMapPathOverrides": {
-                "../src/*": "${workspaceFolder}/src/*",
-                "../tests/*": "${workspaceFolder}/tests/*"
-            },
-            "resolveSourceMapLocations": [
-                "${workspaceFolder}/**",
-                "!**/node_modules/**"
-            ],
-            "preLaunchTask": "setup tests"
+            "preLaunchTask": "build"
         },
         {
             "type": "node",
@@ -78,19 +55,7 @@
             "skipFiles": [
                 "<node_internals>/**"
             ],
-            "outFiles": [
-                "${workspaceFolder}/dist-tests/**/*.js"
-            ],
-            "sourceMaps": true,
-            "sourceMapPathOverrides": {
-                "../src/*": "${workspaceFolder}/src/*",
-                "../tests/*": "${workspaceFolder}/tests/*"
-            },
-            "resolveSourceMapLocations": [
-                "${workspaceFolder}/**",
-                "!**/node_modules/**"
-            ],
-            "preLaunchTask": "setup tests"
+            "preLaunchTask": "build"
         },
         {
             "type": "node",
@@ -109,18 +74,6 @@
             "internalConsoleOptions": "neverOpen",
             "skipFiles": [
                 "<node_internals>/**"
-            ],
-            "outFiles": [
-                "${workspaceFolder}/dist-tests/**/*.js"
-            ],
-            "sourceMaps": true,
-            "sourceMapPathOverrides": {
-                "../src/*": "${workspaceFolder}/src/*",
-                "../tests/*": "${workspaceFolder}/tests/*"
-            },
-            "resolveSourceMapLocations": [
-                "${workspaceFolder}/**",
-                "!**/node_modules/**"
             ],
             "preLaunchTask": "setup database tests",
             "envFile": "${workspaceFolder}/.env.test"
@@ -143,18 +96,6 @@
             "skipFiles": [
                 "<node_internals>/**"
             ],
-            "outFiles": [
-                "${workspaceFolder}/dist-tests/**/*.js"
-            ],
-            "sourceMaps": true,
-            "sourceMapPathOverrides": {
-                "../src/*": "${workspaceFolder}/src/*",
-                "../tests/*": "${workspaceFolder}/tests/*"
-            },
-            "resolveSourceMapLocations": [
-                "${workspaceFolder}/**",
-                "!**/node_modules/**"
-            ],
             "preLaunchTask": "setup database tests",
             "envFile": "${workspaceFolder}/.env.test"
         },
@@ -175,18 +116,6 @@
             "internalConsoleOptions": "neverOpen",
             "skipFiles": [
                 "<node_internals>/**"
-            ],
-            "outFiles": [
-                "${workspaceFolder}/dist-tests/**/*.js"
-            ],
-            "sourceMaps": true,
-            "sourceMapPathOverrides": {
-                "../src/*": "${workspaceFolder}/src/*",
-                "../tests/*": "${workspaceFolder}/tests/*"
-            },
-            "resolveSourceMapLocations": [
-                "${workspaceFolder}/**",
-                "!**/node_modules/**"
             ],
             "preLaunchTask": "setup database tests",
             "envFile": "${workspaceFolder}/.env.test"
