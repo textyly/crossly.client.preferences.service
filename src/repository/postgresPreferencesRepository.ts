@@ -1,4 +1,5 @@
 import type { IDatabase } from '../db/types.js';
+import { StorageUnavailable } from '../errors/storageUnavailable.js';
 import type { IPreferencesRepository, PreferencesRow } from './types.js';
 import type { ClientPreferences } from '@textyly/crossly-client-preferences-contracts';
 import { deletePreferences, pingDatabase, selectPreferences, upsertPreferences } from './queries.js';
@@ -31,7 +32,10 @@ export class PostgresPreferencesRepository implements IPreferencesRepository {
         try {
             await this.database.query(pingDatabase);
             return true;
-        } catch {
+        } catch (error) {
+            const reason = error instanceof StorageUnavailable ? error.reason : error;
+            console.error(`the database is not ready: ${reason}`);
+
             return false;
         }
     }
