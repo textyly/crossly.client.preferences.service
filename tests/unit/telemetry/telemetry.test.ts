@@ -13,7 +13,7 @@ describe('telemetry', () => {
         const collector = new CollectorMock();
         const url = await collector.start();
 
-        await runTracedApp(url);
+        await runApp('./tracedApp.js', url);
         await collector.stop();
 
         const incoming = collector.spans.filter(isIncoming);
@@ -26,13 +26,24 @@ describe('telemetry', () => {
     });
 
     it('lets the service stop cleanly when no collector answers', async () => {
-        await runTracedApp(consts.unreachableCollectorUrl);
+        await runApp('./tracedApp.js', consts.unreachableCollectorUrl);
+    });
+
+    it('sends the reason of a crash before the process ends', async () => {
+        const collector = new CollectorMock();
+        const url = await collector.start();
+
+        const crash = await runApp('./crashingApp.js', url).then(() => undefined, asCrash);
+        await collector.stop();
+
+        expect(crash?.code).to.equal(1);
+        expect(collector.logs.some(isCrashLine)).to.equal(true);
     });
 });
 
-async function runTracedApp(collectorUrl: string): Promise<void> {
+async function runApp(file: string, collectorUrl: string): Promise<void> {
     const startUrl = new URL('../../../src/telemetry/start.js', import.meta.url);
-    const appUrl = new URL('./tracedApp.js', import.meta.url);
+    const appUrl = new URL(file, import.meta.url);
     const appPath = fileURLToPath(appUrl);
     const env: NodeJS.ProcessEnv = {
         ...process.env,
@@ -45,6 +56,14 @@ async function runTracedApp(collectorUrl: string): Promise<void> {
     const args = ['--import', startUrl.href, appPath];
     const options = { env, timeout: consts.tracedAppLimitMs };
     await run(process.execPath, args, options);
+}
+
+function asCrash(error: unknown): { code: number } {
+    return error as { code: number };
+}
+
+function isCrashLine(log: ReceivedLog): boolean {
+    return log.body.stringValue?.includes(consts.crashMessage) ?? false;
 }
 
 function isIncoming(span: ReceivedSpan): boolean {

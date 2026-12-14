@@ -29,6 +29,7 @@ export class Telemetry {
 
     public start(): void {
         this.sdk.start();
+        process.once('uncaughtException', this.reportCrash.bind(this));
     }
 
     public async stop(): Promise<void> {
@@ -37,6 +38,12 @@ export class Telemetry {
         } catch (error) {
             console.error(`could not send the last telemetry: ${error}`);
         }
+    }
+
+    private async reportCrash(crash: Error): Promise<never> {
+        console.error(crash);
+        await this.stop();
+        throw crash;
     }
 }
 

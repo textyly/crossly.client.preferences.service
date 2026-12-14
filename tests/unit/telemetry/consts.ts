@@ -13,3 +13,5 @@ export const sendTimeoutMs = 1000;
 export const tracedAppLimitMs = 8000;
 
 export const runtimeMetric = 'nodejs.eventloop.utilization';
+
+export const crashMessage = 'the service fell over';

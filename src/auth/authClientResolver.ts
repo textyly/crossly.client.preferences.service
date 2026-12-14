@@ -14,11 +14,13 @@ export class AuthClientResolver implements IClientResolver {
             return unresolvedClient.invalid;
         }
         if (!response.ok) {
+            console.error(`sessions cannot be checked: Auth answered ${response.status}`);
             return unresolvedClient.unavailable;
         }
 
         const clientId = await this.readClientId(response);
         if (!clientId) {
+            console.error('sessions cannot be checked: Auth answered without a client ID');
             return unresolvedClient.unavailable;
         }
 
@@ -34,7 +36,11 @@ export class AuthClientResolver implements IClientResolver {
             const request = { headers, signal };
 
             return await fetch(url, request);
-        } catch {
+        } catch (error) {
+            const { cause } = error as { cause?: unknown };
+            const reason = cause ?? error;
+            console.error(`sessions cannot be checked: Auth cannot be reached: ${reason}`);
+
             return undefined;
         }
     }

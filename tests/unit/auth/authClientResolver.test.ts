@@ -2,6 +2,7 @@ import { expect } from 'chai';
 import * as consts from './consts.js';
 import type { AddressInfo } from 'node:net';
 import { createServer, type Server } from 'node:http';
+import { ConsoleMock } from '../../mocks/consoleMock.js';
 import type { AuthAnswer, ReceivedRequest } from './types.js';
 import { unresolvedClient } from '../../../src/auth/consts.js';
 import type { ClientResolution } from '../../../src/auth/types.js';
@@ -12,9 +13,12 @@ describe('AuthClientResolver', () => {
     let authUrl: string;
     let answer: AuthAnswer;
     let received: ReceivedRequest;
+    let written: ConsoleMock;
 
     beforeEach(async () => {
         received = {};
+        written = new ConsoleMock();
+        written.start();
         server = createServer((req, res) => {
             received = { url: req.url, cookie: req.headers.cookie };
             res.writeHead(answer.status, consts.jsonHeaders);
@@ -26,6 +30,7 @@ describe('AuthClientResolver', () => {
     });
 
     afterEach(async () => {
+        written.stop();
         await new Promise<void>((resolve) => server.close(() => resolve()));
     });
 
@@ -61,6 +66,8 @@ describe('AuthClientResolver', () => {
         const resolution = await resolveClient(authUrl, consts.answerTimeoutMs);
 
         expect(resolution).to.deep.equal(unresolvedClient.unavailable);
+        expect(written.errors).to.have.lengthOf(1);
+        expect(written.errors[0]).to.include(`Auth answered ${consts.authAnswers.failed.status}`);
     });
 
     it('reports Auth as unavailable when its answer has no client id', async () => {
@@ -84,5 +91,7 @@ describe('AuthClientResolver', () => {
         const resolution = await resolveClient(consts.unreachableAuthUrl, consts.answerTimeoutMs);
 
         expect(resolution).to.deep.equal(unresolvedClient.unavailable);
+        expect(written.errors).to.have.lengthOf(1);
+        expect(written.errors[0]).to.include('Auth cannot be reached');
     });
 });

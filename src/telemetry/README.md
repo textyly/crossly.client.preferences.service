@@ -8,12 +8,10 @@ Sends traces, metrics and logs with OpenTelemetry to whatever collector the sett
 | `telemetry.ts` | what is recorded |
 | `consts.ts` | what needs a loader hook, and what is left out |
 
-## What is recorded
+## Rules for this folder
 
-- Requests, calls to Auth and database queries, under one trace ID. The health checks are left out.
-- Metrics: how long requests, calls and queries take, database connections, and Node itself (event loop, memory, garbage collection).
-- Every `console` call, with the trace ID of the request it happens in. The line still prints as before.
-- Queries are recorded with their placeholders, never their values.
+- Everything printed with `console` is sent, so never print a secret or personal data.
+- Queries are recorded with their placeholders, never their values. Keep it that way.
 
 ## Settings
 
