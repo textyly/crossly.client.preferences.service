@@ -1,10 +1,10 @@
 import { expect } from 'chai';
 import { parseEnv } from 'node:util';
 import { existsSync, readFileSync } from 'node:fs';
-import { settingNames } from '../../src/config/consts.js';
 import { configEnvPath, envExamplePath } from './consts.js';
-import { loadConfig } from '../../src/config/loadConfig.js';
-import type { Environment } from '../../src/config/types.js';
+import { settingNames } from '../../../src/config/consts.js';
+import { loadConfig } from '../../../src/config/loadConfig.js';
+import type { Environment } from '../../../src/config/types.js';
 
 describe('loadConfig', () => {
     const complete = settingsIn(envExamplePath);

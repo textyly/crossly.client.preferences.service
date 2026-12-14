@@ -1,7 +1,7 @@
 import { expect } from 'chai';
-import { darkTheme } from '../consts.js';
-import { PreferencesManager } from '../../src/managers/preferencesManager.js';
-import { PreferencesRepositoryMock } from '../mocks/preferencesRepositoryMock.js';
+import { darkTheme } from '../../consts.js';
+import { PreferencesManager } from '../../../src/managers/preferencesManager.js';
+import { PreferencesRepositoryMock } from '../../mocks/preferencesRepositoryMock.js';
 
 describe('PreferencesManager', () => {
     let manager: PreferencesManager;

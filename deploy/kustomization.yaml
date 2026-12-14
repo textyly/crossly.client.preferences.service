@@ -15,4 +15,4 @@ configMapGenerator:
 
 images:
   - name: ghcr.io/textyly/crossly-preferences
-    newTag: main-b1ca41f-1796377402
+    newTag: main

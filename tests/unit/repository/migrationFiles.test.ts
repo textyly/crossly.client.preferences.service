@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as consts from './consts.js';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { MigrationFiles } from '../../src/db/migrationFiles.js';
+import { MigrationFiles } from '../../../src/db/migrationFiles.js';
 
 describe('MigrationFiles', () => {
     let folder: string;

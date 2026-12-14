@@ -27,13 +27,13 @@ kubectl -n crossly create secret generic crossly-preferences --from-literal=DATA
 
 On every merge to `main`, CI publishes this folder next to the image, as `ghcr.io/textyly/crossly-preferences-manifests:main`, with the image tag of that merge. A cluster follows that artifact.
 
-To apply it by hand, first set `newTag` in `kustomization.yaml` to a published image, then:
+To apply it by hand:
 
 ```
 kubectl apply -k deploy
 ```
 
-The tag in the repository is only a placeholder that CI replaces. To use another host name, patch the Ingress.
+In the repository the image tag is `main`, the newest merge. CI writes the exact tag of each merge into what it publishes. To use another host name, patch the Ingress.
 
 ## Rules for this folder
 

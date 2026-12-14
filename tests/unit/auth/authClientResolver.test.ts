@@ -2,10 +2,10 @@ import { expect } from 'chai';
 import * as consts from './consts.js';
 import type { AddressInfo } from 'node:net';
 import { createServer, type Server } from 'node:http';
-import { unresolvedClient } from '../../src/auth/consts.js';
 import type { AuthAnswer, ReceivedRequest } from './types.js';
-import type { ClientResolution } from '../../src/auth/types.js';
-import { AuthClientResolver } from '../../src/auth/authClientResolver.js';
+import { unresolvedClient } from '../../../src/auth/consts.js';
+import type { ClientResolution } from '../../../src/auth/types.js';
+import { AuthClientResolver } from '../../../src/auth/authClientResolver.js';
 
 describe('AuthClientResolver', () => {
     let server: Server;

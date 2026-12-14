@@ -1,13 +1,13 @@
 import { expect } from 'chai';
 import request from 'supertest';
-import { darkTheme } from '../consts.js';
-import { createApp } from '../../src/createApp.js';
-import { errorAnswers } from '../../src/errors/consts.js';
-import { validationErrors } from '../../src/validation/consts.js';
-import { ClientResolverMock } from '../mocks/clientResolverMock.js';
-import type { IPreferencesRepository } from '../../src/repository/types.js';
-import { PreferencesRepositoryMock } from '../mocks/preferencesRepositoryMock.js';
-import { healthAnswers, noPreferencesSaved } from '../../src/controllers/consts.js';
+import { darkTheme } from '../../consts.js';
+import { createApp } from '../../../src/createApp.js';
+import { errorAnswers } from '../../../src/errors/consts.js';
+import { validationErrors } from '../../../src/validation/consts.js';
+import { ClientResolverMock } from '../../mocks/clientResolverMock.js';
+import type { IPreferencesRepository } from '../../../src/repository/types.js';
+import { PreferencesRepositoryMock } from '../../mocks/preferencesRepositoryMock.js';
+import { healthAnswers, noPreferencesSaved } from '../../../src/controllers/consts.js';
 import { cookies, databaseGone, emptyBody, preferencesPath, storageDown, unknownTheme } from './consts.js';
 
 describe('preferences API', () => {
