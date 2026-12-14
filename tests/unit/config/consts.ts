@@ -16,3 +16,5 @@ export const sampleConfig: Config = {
         timeoutMs: 2000,
     },
 };
+
+export const librarySettingPrefix = 'OTEL_';

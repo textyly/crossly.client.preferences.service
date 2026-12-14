@@ -23,6 +23,51 @@ kubectl -n crossly create secret generic crossly-preferences --from-literal=DATA
 
 - Kubernetes 1.30 or newer.
 
+## Telemetry
+
+The service can send traces, metrics and logs with [OpenTelemetry](../src/telemetry/README.md). It is **off** until you turn it on, so you need nothing for it.
+
+**If you have an OpenTelemetry collector, change two settings:**
+
+| Setting | Value |
+|---|---|
+| `OTEL_SDK_DISABLED` | `false` |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | your collector's address for OTLP over **HTTP**, usually port 4318 |
+
+You do not need to edit this folder. Patch the ConfigMap from your own `kustomization.yaml`:
+
+```yaml
+resources:
+  - https://github.com/textyly/crossly.client.preferences.service//deploy?ref=main
+
+patches:
+  - target:
+      kind: ConfigMap
+      name: crossly-preferences
+    patch: |-
+      - op: replace
+        path: /data/OTEL_SDK_DISABLED
+        value: "false"
+      - op: add
+        path: /data/OTEL_EXPORTER_OTLP_ENDPOINT
+        value: http://otel-collector.monitoring:4318
+```
+
+With Flux, put the same `patches` into your `Kustomization`.
+
+Two things your cluster may also need:
+
+- If it restricts outgoing traffic, allow this service to reach the collector.
+- If the collector asks for a key, add `OTEL_EXPORTER_OTLP_HEADERS` to the Secret `crossly-preferences`, never to the ConfigMap.
+
+Without Kubernetes, pass the same settings to the container, after the ones from `config.env`:
+
+```
+docker run --env-file deploy/config.env -e OTEL_SDK_DISABLED=false -e OTEL_EXPORTER_OTLP_ENDPOINT=http://HOST:4318 ...
+```
+
+When the collector cannot be reached, the service keeps working, and each failed send is logged as an error.
+
 ## How it gets deployed
 
 On every merge to `main`, CI publishes this folder next to the image, as `ghcr.io/textyly/crossly-preferences-manifests:main`, with the image tag of that merge. A cluster follows that artifact.

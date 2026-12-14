@@ -1,0 +1,45 @@
+import type { IncomingMessage } from 'node:http';
+import { NodeSDK } from '@opentelemetry/sdk-node';
+import { healthPaths } from '../controllers/consts.js';
+import { untracedLayers } from './consts.js';
+import { PgInstrumentation } from '@opentelemetry/instrumentation-pg';
+import { HttpInstrumentation } from '@opentelemetry/instrumentation-http';
+import { UndiciInstrumentation } from '@opentelemetry/instrumentation-undici';
+import { ConsoleInstrumentation } from '@opentelemetry/instrumentation-console';
+import { ExpressInstrumentation } from '@opentelemetry/instrumentation-express';
+
+export class Telemetry {
+    private readonly sdk: NodeSDK;
+
+    public constructor() {
+        const probesIgnored = { ignoreIncomingRequestHook: isHealthProbe };
+        const incoming = new HttpInstrumentation(probesIgnored);
+        const layersIgnored = { ignoreLayersType: untracedLayers };
+        const routes = new ExpressInstrumentation(layersIgnored);
+        const database = new PgInstrumentation();
+        const outgoing = new UndiciInstrumentation();
+        const logs = new ConsoleInstrumentation();
+        const instrumentations = [incoming, routes, database, outgoing, logs];
+
+        const configuration = { instrumentations };
+        this.sdk = new NodeSDK(configuration);
+    }
+
+    public start(): void {
+        this.sdk.start();
+    }
+
+    public async stop(): Promise<void> {
+        try {
+            await this.sdk.shutdown();
+        } catch (error) {
+            console.error(`could not send the last telemetry: ${error}`);
+        }
+    }
+}
+
+function isHealthProbe(request: IncomingMessage): boolean {
+    const probes: string[] = Object.values(healthPaths);
+
+    return probes.includes(request.url ?? '');
+}

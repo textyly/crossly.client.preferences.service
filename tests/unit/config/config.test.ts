@@ -1,10 +1,10 @@
 import { expect } from 'chai';
 import { parseEnv } from 'node:util';
 import { existsSync, readFileSync } from 'node:fs';
-import { configEnvPath, envExamplePath } from './consts.js';
 import { settingNames } from '../../../src/config/consts.js';
 import { loadConfig } from '../../../src/config/loadConfig.js';
 import type { Environment } from '../../../src/config/types.js';
+import { configEnvPath, envExamplePath, librarySettingPrefix } from './consts.js';
 
 describe('loadConfig', () => {
     const complete = settingsIn(envExamplePath);
@@ -102,5 +102,10 @@ function settingsIn(file: string): Environment {
 
 function namesIn(file: string): string[] {
     const settings = settingsIn(file);
-    return Object.keys(settings).sort();
+    const names = Object.keys(settings).filter(isOwnSetting);
+    return names.sort();
+}
+
+function isOwnSetting(name: string): boolean {
+    return !name.startsWith(librarySettingPrefix);
 }

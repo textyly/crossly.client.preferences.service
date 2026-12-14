@@ -1,5 +1,6 @@
 import { once } from 'node:events';
 import { createApp } from './createApp.js';
+import { telemetry } from './telemetry/start.js';
 import { logConfig } from './config/logConfig.js';
 import { loadConfig } from './config/loadConfig.js';
 import { PostgresDatabase } from './db/postgresDatabase.js';
@@ -32,6 +33,7 @@ async function shutDown(): Promise<void> {
     await once(server, 'close');
 
     await database.disconnect();
+    await telemetry.stop();
 }
 
 console.log(`bootstrapping has done.`);
