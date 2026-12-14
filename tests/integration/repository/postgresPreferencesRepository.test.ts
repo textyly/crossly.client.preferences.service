@@ -1,36 +1,35 @@
-import type pg from 'pg';
 import { expect } from 'chai';
-import { join } from 'node:path';
 import { countPreferences } from './queries.js';
+import { createTestDatabase } from './testDatabase.js';
 import { darkTheme, lightTheme } from '../../consts.js';
-import { runMigrations } from '../../../src/db/migrate.js';
-import { migrationsFolder } from '../../../src/db/consts.js';
 import type { DatabaseFailure, TestDatabase } from './types.js';
-import { MigrationFiles } from '../../../src/db/migrationFiles.js';
-import { createPool, createTestDatabase } from './testDatabase.js';
-import { checkViolation, unreachableDatabaseUrl } from './consts.js';
+import { PostgresDatabase } from '../../../src/db/postgresDatabase.js';
 import { StorageUnavailable } from '../../../src/errors/storageUnavailable.js';
+import { checkViolation, databaseTimeouts, unreachableDatabaseUrl } from './consts.js';
 import type { ClientPreferences } from '@textyly/crossly-client-preferences-contracts';
 import { PostgresPreferencesRepository } from '../../../src/repository/postgresPreferencesRepository.js';
 
 describe('PostgresPreferencesRepository', () => {
-    let database: TestDatabase;
-    let pool: pg.Pool;
+    let testDatabase: TestDatabase;
+    let database: PostgresDatabase;
     let repository: PostgresPreferencesRepository;
 
     beforeEach(async () => {
-        database = await createTestDatabase();
-        pool = createPool(database.url);
-        const root = process.cwd();
-        const directory = join(root, migrationsFolder);
-        const files = new MigrationFiles(directory);
-        await runMigrations(pool, files);
-        repository = new PostgresPreferencesRepository(pool);
+        testDatabase = await createTestDatabase();
+        database = connectTo(testDatabase.url);
+        const originalLog = console.log;
+        console.log = () => {};
+        await database.runMigrations();
+        console.log = originalLog;
+        repository = new PostgresPreferencesRepository(database);
     });
 
     afterEach(async () => {
-        await pool.end();
-        await database.drop();
+        const originalLog = console.log;
+        console.log = () => {};
+        await database.disconnect();
+        console.log = originalLog;
+        await testDatabase.drop();
     });
 
     it('returns undefined for an unknown client', async () => {
@@ -51,7 +50,7 @@ describe('PostgresPreferencesRepository', () => {
         await repository.save('user-1', darkTheme);
         await repository.save('user-1', lightTheme);
         const found = await repository.get('user-1');
-        const { rows } = await pool.query(countPreferences);
+        const { rows } = await database.query(countPreferences);
 
         expect(found).to.deep.equal(lightTheme);
         expect(rows[0].count).to.equal(1);
@@ -88,13 +87,13 @@ describe('PostgresPreferencesRepository', () => {
     });
 
     it('reports the database as unavailable when it cannot be reached', async () => {
-        const unreachable = createPool(unreachableDatabaseUrl);
+        const unreachable = connectTo(unreachableDatabaseUrl);
         const cutOff = new PostgresPreferencesRepository(unreachable);
 
         const failure = await cutOff.get('user-1').catch((error: unknown) => error);
 
         expect(failure).to.be.instanceOf(StorageUnavailable);
-        await unreachable.end();
+        await unreachable.disconnect();
     });
 
     it('is ready when the database can be reached', async () => {
@@ -104,12 +103,17 @@ describe('PostgresPreferencesRepository', () => {
     });
 
     it('is not ready when the database cannot be reached', async () => {
-        const unreachable = createPool(unreachableDatabaseUrl);
+        const unreachable = connectTo(unreachableDatabaseUrl);
         const cutOff = new PostgresPreferencesRepository(unreachable);
 
         const isReady = await cutOff.ready();
 
         expect(isReady).to.equal(false);
-        await unreachable.end();
+        await unreachable.disconnect();
     });
 });
+
+function connectTo(url: string): PostgresDatabase {
+    const config = { url, ...databaseTimeouts };
+    return new PostgresDatabase(config);
+}

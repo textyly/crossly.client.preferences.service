@@ -6,11 +6,11 @@ import * as consts from './consts.js';
 import * as queries from './queries.js';
 import type { TestDatabase } from './types.js';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { runMigrations } from '../../../src/db/migrate.js';
+import { DbMigrator } from '../../../src/db/dbMigrator.js';
 import { MigrationFiles } from '../../../src/db/migrationFiles.js';
 import { createPool, createTestDatabase } from './testDatabase.js';
 
-describe('runMigrations', () => {
+describe('DbMigrator', () => {
     let database: TestDatabase;
     let directory: string;
     const pools: pg.Pool[] = [];
@@ -26,9 +26,15 @@ describe('runMigrations', () => {
         await writeFile(path, sql);
     }
 
-    function migrate(pool: pg.Pool): Promise<string[]> {
+    async function migrate(pool: pg.Pool): Promise<string[]> {
         const files = new MigrationFiles(directory);
-        return runMigrations(pool, files);
+        const client = await pool.connect();
+        try {
+            const migrator = new DbMigrator(client, files);
+            return await migrator.runMigrations();
+        } finally {
+            client.release();
+        }
     }
 
     async function ledger(pool: pg.Pool): Promise<string[]> {

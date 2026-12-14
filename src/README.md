@@ -20,7 +20,7 @@ The routes and their responses are in [`controllers/`](controllers/README.md).
 | File | What it is for |
 |---|---|
 | [`config/`](config/README.md) | the settings: what reads them and where they come from |
-| `db/` | connects to Postgres and applies the migrations before the server listens |
+| `db/` | the Postgres database: connects, applies the migrations before the server listens, and runs the queries |
 
 ## Rules for this folder
 

@@ -22,9 +22,23 @@ describe('PostgresDatabase', () => {
     it('applies the migrations once connected', async () => {
         await database.connect();
         await database.runMigrations();
-        const { rows } = await database.pool.query(queries.selectLedger);
+        const { rows } = await database.query(queries.selectLedger);
         await database.disconnect();
 
+        expect(rows).to.not.be.empty;
+    });
+
+    it('does not limit how long migrations may take', async () => {
+        const url = testDatabase.url;
+        const config = { url, ...consts.databaseTimeouts, queryTimeoutMs: 1 };
+        const hurried = new PostgresDatabase(config);
+
+        await hurried.runMigrations();
+
+        await hurried.disconnect();
+        await database.connect();
+        const { rows } = await database.query(queries.selectLedger);
+        await database.disconnect();
         expect(rows).to.not.be.empty;
     });
 
@@ -32,7 +46,7 @@ describe('PostgresDatabase', () => {
         await database.connect();
         await database.disconnect();
 
-        const failure = await database.pool.query(queries.selectLedger).catch((error: unknown) => error);
+        const failure = await database.query(queries.selectLedger).catch((error: unknown) => error);
 
         expect(failure).to.be.instanceOf(Error);
     });

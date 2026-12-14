@@ -1,14 +1,16 @@
 import pg from 'pg';
 import { join } from 'node:path';
-import { runMigrations } from './migrate.js';
-import { migrationsFolder } from './consts.js';
+import { DbMigrator } from './dbMigrator.js';
 import { MigrationFiles } from './migrationFiles.js';
+import type { QueryResult, QueryResultRow } from 'pg';
 import type { DbConfig, IDatabase } from './types.js';
+import { migrationsFolder, unavailableStates } from './consts.js';
+import { StorageUnavailable } from '../errors/storageUnavailable.js';
 
 export class PostgresDatabase implements IDatabase {
-    public readonly pool: pg.Pool;
+    private readonly pool: pg.Pool;
 
-    public constructor(config: DbConfig) {
+    public constructor(private readonly config: DbConfig) {
         const options = {
             connectionString: config.url,
             connectionTimeoutMillis: config.connectTimeoutMs,
@@ -31,17 +33,54 @@ export class PostgresDatabase implements IDatabase {
         const root = process.cwd();
         const folder = join(root, migrationsFolder);
         const files = new MigrationFiles(folder);
-        const applied = await runMigrations(this.pool, files);
-        for (const name of applied) {
-            console.log(`applied migration ${name}`);
+        const client = await this.openMigrationConnection();
+        try {
+            const migrator = new DbMigrator(client, files);
+            const applied = await migrator.runMigrations();
+            for (const name of applied) {
+                console.log(`applied migration ${name}`);
+            }
+        } finally {
+            await client.end();
         }
 
         console.log(`all migrations have been applied to database`);
     }
 
+    public async query<Row extends QueryResultRow>(sql: string, values?: unknown[]): Promise<QueryResult<Row>> {
+        try {
+            return await this.pool.query<Row>(sql, values);
+        } catch (error) {
+            if (this.isUnavailable(error)) {
+                throw new StorageUnavailable(error);
+            }
+            throw error;
+        }
+    }
+
     public async disconnect(): Promise<void> {
         console.log('closing db pool...');
         await this.pool.end();
+    }
+
+    private async openMigrationConnection(): Promise<pg.Client> {
+        const options = {
+            connectionString: this.config.url,
+            connectionTimeoutMillis: this.config.connectTimeoutMs,
+        };
+        const client = new pg.Client(options);
+        await client.connect();
+
+        return client;
+    }
+
+    private isUnavailable(error: unknown): boolean {
+        if (!(error instanceof pg.DatabaseError)) {
+            return true;
+        }
+
+        const state = error.code ?? '';
+        return unavailableStates.some((prefix) => state.startsWith(prefix));
     }
 
     private logLostConnection(error: Error): void {
