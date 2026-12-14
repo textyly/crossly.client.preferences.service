@@ -10,7 +10,7 @@
     "compile": "tsc --version && tsc -p tsconfig.build.json",
     "build:contracts": "tsc -p contracts/tsconfig.json",
     "build": "npm i && npm run compile",
-    "start": "npm run setup && node --env-file-if-exists=.env dist/main.js",
+    "start": "npm run setup && node --env-file-if-exists=.env --import ./dist/telemetry/start.js dist/main.js",
     "setup": "npm run env && npm run services && npm run build",
     "env": "node -e \"const fs = require('node:fs'); if (!fs.existsSync('.env')) fs.copyFileSync('.env.example', '.env')\"",
     "services": "docker compose up -d --wait",
@@ -29,8 +29,16 @@
   "author": "textyly community",
   "license": "Apache-2.0",
   "dependencies": {
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/instrumentation-console": "^0.8.1",
+    "@opentelemetry/instrumentation-express": "^0.74.1",
+    "@opentelemetry/instrumentation-http": "^0.302.0",
+    "@opentelemetry/instrumentation-pg": "^0.79.1",
+    "@opentelemetry/instrumentation-undici": "^0.36.1",
+    "@opentelemetry/sdk-node": "^0.302.0",
     "cookie-parser": "^1.4.7",
     "express": "^5.3.0",
+    "import-in-the-middle": "^3.7.2",
     "pg": "^8.23.1"
   },
   "devDependencies": {

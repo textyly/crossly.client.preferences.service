@@ -1,4 +1,4 @@
-import { healthAnswers } from './consts.js';
+import { healthAnswers, healthPaths } from './consts.js';
 import { Router, type Request, type Response } from 'express';
 import type { IPreferencesRepository } from '../repository/types.js';
 
@@ -6,8 +6,8 @@ export class HealthController {
     public readonly router: Router = Router();
 
     public constructor(private readonly repository: IPreferencesRepository) {
-        this.router.get('/health', this.health.bind(this));
-        this.router.get('/ready', this.ready.bind(this));
+        this.router.get(healthPaths.health, this.health.bind(this));
+        this.router.get(healthPaths.ready, this.ready.bind(this));
     }
 
     private health(_req: Request, res: Response): void {

@@ -8,7 +8,9 @@
             "program": "${workspaceFolder}/dist/main.js",
             "envFile": "${workspaceFolder}/.env",
             "runtimeArgs": [
-                "--enable-source-maps"
+                "--enable-source-maps",
+                "--import",
+                "./dist/telemetry/start.js"
             ],
             "console": "integratedTerminal",
             "internalConsoleOptions": "neverOpen",

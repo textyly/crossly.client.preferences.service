@@ -24,4 +24,4 @@ COPY migrations ./migrations
 
 USER node
 EXPOSE 8080
-CMD ["node", "--enable-source-maps", "dist/main.js"]
+CMD ["node", "--enable-source-maps", "--import", "./dist/telemetry/start.js", "dist/main.js"]

@@ -12,7 +12,7 @@ After cloning, open this folder itself in VS Code (not a folder above it) and pr
 npm run build:all
 ```
 
-It installs the packages and compiles the service, the contracts and the tests, so type errors show in the **Problems** panel. It needs Node 22.12 or newer, not Docker. If VS Code still underlines imports afterwards, run **Developer: Reload Window**.
+It installs the packages and compiles the service, the contracts and the tests, so type errors show in the **Problems** panel. It needs Node 26, the version CI and the image use, not Docker. If VS Code still underlines imports afterwards, run **Developer: Reload Window**.
 
 ## Run it
 
@@ -42,6 +42,8 @@ Everything that can be configured comes from environment variables. Change the v
 |---|---|
 | your machine | `.env`, created from [`.env.example`](.env.example) on the first start |
 | production | [`deploy/config.env`](deploy/config.env), plus a Secret for what is private ([`deploy/`](deploy/README.md)) |
+
+Telemetry is switched off until you turn it on: on your machine see [`src/telemetry/`](src/telemetry/README.md), in a cluster see [`deploy/`](deploy/README.md).
 
 CI starts the service with the production values, so it needs no values of its own for a new setting. How settings are read, and every place that supplies them, is in [`src/config/`](src/config/README.md). To add one, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

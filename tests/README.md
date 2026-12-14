@@ -6,7 +6,7 @@ One question decides where a test goes: does it need something running? No: it i
 
 | Kind | Folder | What it covers | Needs | Command |
 |---|---|---|---|---|
-| Unit | `unit/` | one class or function at a time, the HTTP API with mocks for the database and for Auth, that the setting names agree across the files that list them, and that the links in the documentation work | nothing | `npm test` |
+| Unit | `unit/` | one class or function at a time, the HTTP API with mocks for the database and for Auth, what the telemetry records, that the setting names agree across the files that list them, and that the links in the documentation work | nothing | `npm test` |
 | Integration | `integration/repository/` | the database side: the migrations, the connection and the SQL, against a real Postgres | Docker running | `npm run test:integration` |
 | Integration | `integration/auth/` | the service with the real Auth service, once it is ready | Docker running | `npm run test:integration` |
 | Integration | `integration/full/` | the whole service with everything real, once the Auth service is ready | Docker running | `npm run test:integration` |
