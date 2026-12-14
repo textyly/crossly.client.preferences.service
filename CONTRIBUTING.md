@@ -76,6 +76,12 @@ In a class, write what it does as methods, not as arrow functions stored in prop
 this.router.get('/', this.get.bind(this));
 ```
 
+### 6. Prefer classes where they make sense
+
+Use a class when code has something to hold or share: a connection, settings, or functions that keep passing the same values to each other, as `DbMigrator` does.
+
+Keep a plain function when it takes its input, returns a result and holds nothing, such as `loadConfig` or `handleErrors`.
+
 ## Common changes
 
 These touch several folders.

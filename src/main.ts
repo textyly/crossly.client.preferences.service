@@ -15,7 +15,7 @@ const database = new PostgresDatabase(config.db);
 await database.connect();
 await database.runMigrations();
 
-const repository = new PostgresPreferencesRepository(database.pool);
+const repository = new PostgresPreferencesRepository(database);
 const resolver = new AuthClientResolver(config.auth);
 const app = createApp(repository, resolver);
 
