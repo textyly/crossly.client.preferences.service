@@ -13,3 +13,11 @@ export const selectHalfTable = "SELECT to_regclass('half') AS half";
 export const selectMadeTable = "SELECT to_regclass('made') AS made";
 
 export const countPreferences = 'SELECT count(*)::int AS count FROM client_preferences';
+
+export function createDatabase(name: string): string {
+    return `CREATE DATABASE ${name}`;
+}
+
+export function dropDatabase(name: string): string {
+    return `DROP DATABASE ${name} WITH (FORCE)`;
+}

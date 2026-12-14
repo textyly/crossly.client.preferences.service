@@ -1,13 +1,13 @@
 import { expect } from 'chai';
-import { darkTheme } from '../support/consts.js';
+import { darkTheme } from '../consts.js';
 import { PreferencesManager } from '../../src/managers/preferencesManager.js';
-import { InMemoryPreferencesRepository } from '../support/inMemoryPreferencesRepository.js';
+import { PreferencesRepositoryMock } from '../mocks/preferencesRepositoryMock.js';
 
 describe('PreferencesManager', () => {
     let manager: PreferencesManager;
 
     beforeEach(() => {
-        const repository = new InMemoryPreferencesRepository();
+        const repository = new PreferencesRepositoryMock();
         manager = new PreferencesManager(repository);
     });
 

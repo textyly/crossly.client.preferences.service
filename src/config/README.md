@@ -8,10 +8,10 @@
 |---|---|
 | Debugging with F5 ("Debug App") | VS Code loads `.env`, set by `envFile` in `.vscode/launch.json`; the file is created first when it is missing |
 | `npm start` | Node loads `.env`, set by `--env-file-if-exists` in `package.json` |
-| Unit and integration tests | none: the tests pass values or use stand-ins |
-| Database tests | only `TEST_DATABASE_URL`, from `.env.test` or your shell |
+| Unit tests | none: the tests pass values or use mocks |
+| Integration tests | only `TEST_DATABASE_URL`, from `.env.test` or your shell |
 | Docker | the image has no settings; pass them with `-e` or `--env-file` |
-| GitHub CI | the smoke test reads `deploy/config.env` and adds a throwaway `DATABASE_URL`; the database tests get `TEST_DATABASE_URL` |
+| GitHub CI | the smoke test reads `deploy/config.env` and adds a throwaway `DATABASE_URL`; the integration tests get `TEST_DATABASE_URL` |
 | Kubernetes | `deploy/config.env` becomes a ConfigMap, and a Secret adds `DATABASE_URL` |
 
 The names, with values for development, are in `.env.example`; copy it to `.env`.

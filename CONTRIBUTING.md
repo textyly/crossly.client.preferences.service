@@ -41,7 +41,7 @@ The `# syntax=` line in the `Dockerfile` and the version labels next to pinned a
 One import per line, the shortest line first. Import from a file only once; when the list of names gets long, take the file as one name: `import * as queries from './queries.js';`.
 
 ```ts
-import { Application } from './application.js';
+import { createApp } from './createApp.js';
 import { loadConfig } from './config/loadConfig.js';
 import { PostgresDatabase } from './db/postgresDatabase.js';
 ```
@@ -96,8 +96,8 @@ These touch several folders.
 
 ## Before a pull request
 
-- `npm test` passes. It needs no database.
-- For database changes, `npm run test:db` passes too. It starts its own database, so Docker must be running.
+- `npm test`, the unit tests, passes. It needs nothing running.
+- For database changes, `npm run test:integration` passes too. It starts its own database, so Docker must be running.
 - Every document and skill that your change affects is updated.
 - The pull request goes to `main`, and every merge to `main` goes to production.
 

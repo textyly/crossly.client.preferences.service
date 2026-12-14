@@ -22,13 +22,13 @@
             "detail": "Install packages and compile the service, the contracts and the tests."
         },
         {
-            "label": "setup database tests",
+            "label": "setup integration tests",
             "type": "shell",
-            "command": "npm run setup:database-tests",
+            "command": "npm run setup:integration-tests",
             "problemMatcher": [
                 "$tsc"
             ],
-            "detail": "Start the test database, install packages and compile the tests."
+            "detail": "Start the test database, install packages and compile the integration tests."
         }
     ]
 }

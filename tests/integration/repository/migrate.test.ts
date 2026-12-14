@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as consts from './consts.js';
 import * as queries from './queries.js';
-import { runMigrations } from '../../src/db/migrate.js';
-import type { TestDatabase } from '../support/types.js';
+import type { TestDatabase } from './types.js';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { MigrationFiles } from '../../src/db/migrationFiles.js';
-import { createPool, createTestDatabase } from '../support/testDatabase.js';
+import { runMigrations } from '../../../src/db/migrate.js';
+import { MigrationFiles } from '../../../src/db/migrationFiles.js';
+import { createPool, createTestDatabase } from './testDatabase.js';
 
 describe('runMigrations', () => {
     let database: TestDatabase;

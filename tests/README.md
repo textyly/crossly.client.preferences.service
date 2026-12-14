@@ -2,20 +2,23 @@
 
 Mocha and chai.
 
+One question decides where a test goes: does it need something running? No: it is a unit test. Yes: it is an integration test.
+
 | Kind | Folder | What it covers | Needs | Command |
 |---|---|---|---|---|
-| Unit | `unit/` | one class or function at a time, that the setting names agree across the files that list them, and that the links in the documentation work | nothing | `npm run test:unit` |
-| Integration | `integration/` | the HTTP API, with stand-ins for the database and for Auth | nothing | `npm run test:integration` |
-| Database | `db/` | the migration runner and the SQL, against a real Postgres | Docker running | `npm run test:db` |
+| Unit | `unit/` | one class or function at a time, the HTTP API with mocks for the database and for Auth, that the setting names agree across the files that list them, and that the links in the documentation work | nothing | `npm test` |
+| Integration | `integration/repository/` | the database side: the migrations, the connection and the SQL, against a real Postgres | Docker running | `npm run test:integration` |
+| Integration | `integration/auth/` | the service with the real Auth service, once it is ready | Docker running | `npm run test:integration` |
+| Integration | `integration/full/` | the whole service with everything real, once the Auth service is ready | Docker running | `npm run test:integration` |
 | Smoke | in [`../.github/workflows/`](../.github/workflows/README.md) | the built image, started and called | GitHub | runs on every pull request |
+
+`mocks/` holds the mocks the tests share.
 
 To compile everything without running it, see "Build it first" in [`../README.md`](../README.md).
 
-`support/` holds the stand-ins and helpers the tests share. `npm test` runs the unit and integration tests.
+## Integration tests
 
-## Database tests
-
-`npm run test:db` starts the `test-database` from [`../compose.yaml`](../compose.yaml) and reads its address from `.env.test`. The database keeps nothing: every test creates its own and drops it afterwards.
+`npm run test:integration` starts the `test-database` from [`../compose.yaml`](../compose.yaml) and reads its address from `.env.test`. The database keeps nothing: every test creates its own and drops it afterwards.
 
 To use another Postgres server, set `TEST_DATABASE_URL`. Its user must be allowed to create databases. A value in your shell wins over `.env.test`.
 
@@ -26,9 +29,8 @@ Choose one in **Run and Debug** and press **F5**. Each installs the packages and
 | Configuration | Runs | Starts the test database |
 |---|---|---|
 | Debug Unit Tests | `unit/` | no |
-| Debug Integration Tests | `integration/` | no |
-| Debug Database Tests | `db/` | yes |
-| Debug All Tests | all of them | yes |
+| Debug Integration Tests | `integration/` | yes |
+| Debug All Tests | both | yes |
 | Debug Current Test File | the test file that is open | yes |
 
 To run a single test, change its `it(` to `it.only(` while you work.

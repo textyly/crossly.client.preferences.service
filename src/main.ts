@@ -1,7 +1,7 @@
-import { Application } from './application.js';
+import { once } from 'node:events';
+import { createApp } from './createApp.js';
 import { logConfig } from './config/logConfig.js';
 import { loadConfig } from './config/loadConfig.js';
-import { createApp as createServer } from './createApp.js';
 import { PostgresDatabase } from './db/postgresDatabase.js';
 import { AuthClientResolver } from './auth/authClientResolver.js';
 import { PostgresPreferencesRepository } from './repository/postgresPreferencesRepository.js';
@@ -12,11 +12,26 @@ const config = loadConfig(process.env);
 logConfig(config);
 
 const database = new PostgresDatabase(config.db);
+await database.connect();
+await database.runMigrations();
+
 const repository = new PostgresPreferencesRepository(database.pool);
 const resolver = new AuthClientResolver(config.auth);
-const server = createServer(repository, resolver);
+const app = createApp(repository, resolver);
 
-console.log(`bootstrapping the service... done`);
+const server = app.listen(config.server.port);
+await once(server, 'listening');
+console.log(`listening on port ${config.server.port}`);
 
-const application = new Application(database, server, config.server);
-await application.start();
+process.once('SIGTERM', shutDown);
+async function shutDown(): Promise<void> {
+    console.log('shutting down...');
+
+    console.log(`stopping http server...`);
+    server.close();
+    await once(server, 'close');
+
+    await database.disconnect();
+}
+
+console.log(`bootstrapping has done.`);

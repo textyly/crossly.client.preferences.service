@@ -1,9 +1,9 @@
 import { expect } from 'chai';
 import * as consts from './consts.js';
 import * as queries from './queries.js';
-import type { TestDatabase } from '../support/types.js';
-import { createTestDatabase } from '../support/testDatabase.js';
-import { PostgresDatabase } from '../../src/db/postgresDatabase.js';
+import type { TestDatabase } from './types.js';
+import { createTestDatabase } from './testDatabase.js';
+import { PostgresDatabase } from '../../../src/db/postgresDatabase.js';
 
 describe('PostgresDatabase', () => {
     let testDatabase: TestDatabase;

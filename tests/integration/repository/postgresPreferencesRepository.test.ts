@@ -2,17 +2,16 @@ import type pg from 'pg';
 import { expect } from 'chai';
 import { join } from 'node:path';
 import { countPreferences } from './queries.js';
-import type { DatabaseFailure } from './types.js';
-import { runMigrations } from '../../src/db/migrate.js';
-import type { TestDatabase } from '../support/types.js';
-import { migrationsFolder } from '../../src/db/consts.js';
-import { darkTheme, lightTheme } from '../support/consts.js';
-import { MigrationFiles } from '../../src/db/migrationFiles.js';
+import { darkTheme, lightTheme } from '../../consts.js';
+import { runMigrations } from '../../../src/db/migrate.js';
+import { migrationsFolder } from '../../../src/db/consts.js';
+import type { DatabaseFailure, TestDatabase } from './types.js';
+import { MigrationFiles } from '../../../src/db/migrationFiles.js';
+import { createPool, createTestDatabase } from './testDatabase.js';
 import { checkViolation, unreachableDatabaseUrl } from './consts.js';
-import { StorageUnavailable } from '../../src/errors/storageUnavailable.js';
-import { createPool, createTestDatabase } from '../support/testDatabase.js';
+import { StorageUnavailable } from '../../../src/errors/storageUnavailable.js';
 import type { ClientPreferences } from '@textyly/crossly-client-preferences-contracts';
-import { PostgresPreferencesRepository } from '../../src/repository/postgresPreferencesRepository.js';
+import { PostgresPreferencesRepository } from '../../../src/repository/postgresPreferencesRepository.js';
 
 describe('PostgresPreferencesRepository', () => {
     let database: TestDatabase;
