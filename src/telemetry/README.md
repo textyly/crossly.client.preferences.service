@@ -11,6 +11,7 @@ Sends traces, metrics and logs with OpenTelemetry to whatever collector the sett
 ## What is recorded
 
 - Requests, calls to Auth and database queries, under one trace ID. The health checks are left out.
+- Metrics: how long requests, calls and queries take, database connections, and Node itself (event loop, memory, garbage collection).
 - Every `console` call, with the trace ID of the request it happens in. The line still prints as before.
 - Queries are recorded with their placeholders, never their values.
 
