@@ -4,7 +4,7 @@ import * as consts from './consts.js';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { CollectorMock } from '../../mocks/collectorMock.js';
-import type { ReceivedLog, ReceivedSpan } from '../../mocks/types.js';
+import type { ReceivedLog, ReceivedMetric, ReceivedSpan } from '../../mocks/types.js';
 
 const run = promisify(execFile);
 
@@ -21,6 +21,8 @@ describe('telemetry', () => {
         const names = incoming.map(nameOf);
         expect(names).to.deep.equal([`GET ${consts.tracedRoute}`]);
         expect(line?.traceId).to.equal(incoming[0].traceId);
+        const measured = collector.metrics.map(nameOf);
+        expect(measured).to.include(consts.runtimeMetric);
     });
 
     it('lets the service stop cleanly when no collector answers', async () => {
@@ -49,8 +51,8 @@ function isIncoming(span: ReceivedSpan): boolean {
     return span.kind === consts.incomingSpanKind;
 }
 
-function nameOf(span: ReceivedSpan): string {
-    return span.name;
+function nameOf(recorded: ReceivedSpan | ReceivedMetric): string {
+    return recorded.name;
 }
 
 function isHandlingLine(log: ReceivedLog): boolean {

@@ -1,12 +1,13 @@
+import { untracedLayers } from './consts.js';
 import type { IncomingMessage } from 'node:http';
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { healthPaths } from '../controllers/consts.js';
-import { untracedLayers } from './consts.js';
 import { PgInstrumentation } from '@opentelemetry/instrumentation-pg';
 import { HttpInstrumentation } from '@opentelemetry/instrumentation-http';
 import { UndiciInstrumentation } from '@opentelemetry/instrumentation-undici';
 import { ConsoleInstrumentation } from '@opentelemetry/instrumentation-console';
 import { ExpressInstrumentation } from '@opentelemetry/instrumentation-express';
+import { RuntimeNodeInstrumentation } from '@opentelemetry/instrumentation-runtime-node';
 
 export class Telemetry {
     private readonly sdk: NodeSDK;
@@ -19,7 +20,8 @@ export class Telemetry {
         const database = new PgInstrumentation();
         const outgoing = new UndiciInstrumentation();
         const logs = new ConsoleInstrumentation();
-        const instrumentations = [incoming, routes, database, outgoing, logs];
+        const runtime = new RuntimeNodeInstrumentation();
+        const instrumentations = [incoming, routes, database, outgoing, logs, runtime];
 
         const configuration = { instrumentations };
         this.sdk = new NodeSDK(configuration);

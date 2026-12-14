@@ -1,12 +1,13 @@
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { json } from 'node:stream/consumers';
-import type { ExportedPayload, ReceivedLog, ReceivedSpan } from './types.js';
+import type { ExportedPayload, ReceivedLog, ReceivedMetric, ReceivedSpan } from './types.js';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
 export class CollectorMock {
     public readonly spans: ReceivedSpan[] = [];
     public readonly logs: ReceivedLog[] = [];
+    public readonly metrics: ReceivedMetric[] = [];
     private readonly server: Server;
 
     public constructor() {
@@ -32,6 +33,7 @@ export class CollectorMock {
 
         this.keepSpans(payload);
         this.keepLogs(payload);
+        this.keepMetrics(payload);
         response.end('{}');
     }
 
@@ -47,6 +49,14 @@ export class CollectorMock {
         for (const resource of payload.resourceLogs ?? []) {
             for (const scope of resource.scopeLogs) {
                 this.logs.push(...scope.logRecords);
+            }
+        }
+    }
+
+    private keepMetrics(payload: ExportedPayload): void {
+        for (const resource of payload.resourceMetrics ?? []) {
+            for (const scope of resource.scopeMetrics) {
+                this.metrics.push(...scope.metrics);
             }
         }
     }
