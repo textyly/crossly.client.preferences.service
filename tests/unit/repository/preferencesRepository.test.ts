@@ -1,6 +1,6 @@
 import { expect } from 'chai';
-import { darkTheme } from '../consts.js';
-import { PreferencesRepositoryMock } from '../mocks/preferencesRepositoryMock.js';
+import { darkTheme } from '../../consts.js';
+import { PreferencesRepositoryMock } from '../../mocks/preferencesRepositoryMock.js';
 
 describe('PreferencesRepositoryMock', () => {
     let repository: PreferencesRepositoryMock;

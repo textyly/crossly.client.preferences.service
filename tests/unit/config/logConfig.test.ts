@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 import { sampleConfig } from './consts.js';
-import { logConfig } from '../../src/config/logConfig.js';
+import { logConfig } from '../../../src/config/logConfig.js';
 
 describe('logConfig', () => {
     it('prints the settings without the database password', () => {

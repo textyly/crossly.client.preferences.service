@@ -12,7 +12,7 @@ One question decides where a test goes: does it need something running? No: it i
 | Integration | `integration/full/` | the whole service with everything real, once the Auth service is ready | Docker running | `npm run test:integration` |
 | Smoke | in [`../.github/workflows/`](../.github/workflows/README.md) | the built image, started and called | GitHub | runs on every pull request |
 
-`mocks/` holds the mocks the tests share.
+Inside `unit/` and `integration/`, a folder per part of the service, and `full/` for the whole service. `mocks/` holds the mocks the tests share.
 
 To compile everything without running it, see "Build it first" in [`../README.md`](../README.md).
 
@@ -35,7 +35,7 @@ Choose one in **Run and Debug** and press **F5**. Each installs the packages and
 
 To run a single test, change its `it(` to `it.only(` while you work.
 
-Some Auth tests check a time limit of their own, set in `unit/consts.ts`. Raise it for a moment if you stop inside one.
+Some Auth tests check a time limit of their own, set in `unit/auth/consts.ts`. Raise it for a moment if you stop inside one.
 
 ## Rules for this folder
 
