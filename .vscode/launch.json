@@ -55,27 +55,7 @@
             "skipFiles": [
                 "<node_internals>/**"
             ],
-            "preLaunchTask": "build"
-        },
-        {
-            "type": "node",
-            "request": "launch",
-            "name": "Debug Database Tests",
-            "program": "${workspaceFolder}/node_modules/mocha/bin/mocha.js",
-            "runtimeArgs": [
-                "--enable-source-maps"
-            ],
-            "args": [
-                "--timeout",
-                "0",
-                "${workspaceFolder}/dist-tests/tests/db/**/*.test.js"
-            ],
-            "console": "integratedTerminal",
-            "internalConsoleOptions": "neverOpen",
-            "skipFiles": [
-                "<node_internals>/**"
-            ],
-            "preLaunchTask": "setup database tests",
+            "preLaunchTask": "setup integration tests",
             "envFile": "${workspaceFolder}/.env.test"
         },
         {
@@ -96,7 +76,7 @@
             "skipFiles": [
                 "<node_internals>/**"
             ],
-            "preLaunchTask": "setup database tests",
+            "preLaunchTask": "setup integration tests",
             "envFile": "${workspaceFolder}/.env.test"
         },
         {
@@ -117,7 +97,7 @@
             "skipFiles": [
                 "<node_internals>/**"
             ],
-            "preLaunchTask": "setup database tests",
+            "preLaunchTask": "setup integration tests",
             "envFile": "${workspaceFolder}/.env.test"
         }
     ]

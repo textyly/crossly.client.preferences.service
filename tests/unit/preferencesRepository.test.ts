@@ -1,12 +1,12 @@
 import { expect } from 'chai';
-import { darkTheme } from '../support/consts.js';
-import { InMemoryPreferencesRepository } from '../support/inMemoryPreferencesRepository.js';
+import { darkTheme } from '../consts.js';
+import { PreferencesRepositoryMock } from '../mocks/preferencesRepositoryMock.js';
 
-describe('InMemoryPreferencesRepository', () => {
-    let repository: InMemoryPreferencesRepository;
+describe('PreferencesRepositoryMock', () => {
+    let repository: PreferencesRepositoryMock;
 
     beforeEach(() => {
-        repository = new InMemoryPreferencesRepository();
+        repository = new PreferencesRepositoryMock();
     });
 
     it('saves and reads back a client\'s preferences', async () => {

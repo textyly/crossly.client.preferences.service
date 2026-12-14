@@ -3,7 +3,7 @@ import type { SessionResponse } from '@textyly/crossly-client-auth-contracts';
 import type { AuthConfig, IClientResolver, ClientResolution } from './types.js';
 
 export class AuthClientResolver implements IClientResolver {
-    public constructor(private readonly config: AuthConfig) {}
+    public constructor(private readonly config: AuthConfig) { }
 
     public async resolve(sessionId: string): Promise<ClientResolution> {
         const response = await this.askAuth(sessionId);

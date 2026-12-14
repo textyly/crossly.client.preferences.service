@@ -1,21 +1,21 @@
 import { expect } from 'chai';
 import request from 'supertest';
-import { darkTheme } from '../support/consts.js';
+import { darkTheme } from '../consts.js';
 import { createApp } from '../../src/createApp.js';
 import { errorAnswers } from '../../src/errors/consts.js';
 import { validationErrors } from '../../src/validation/consts.js';
-import { StandInClientResolver } from '../support/standInClientResolver.js';
+import { ClientResolverMock } from '../mocks/clientResolverMock.js';
 import type { IPreferencesRepository } from '../../src/repository/types.js';
+import { PreferencesRepositoryMock } from '../mocks/preferencesRepositoryMock.js';
 import { healthAnswers, noPreferencesSaved } from '../../src/controllers/consts.js';
-import { InMemoryPreferencesRepository } from '../support/inMemoryPreferencesRepository.js';
 import { cookies, databaseGone, emptyBody, preferencesPath, storageDown, unknownTheme } from './consts.js';
 
 describe('preferences API', () => {
     let app: ReturnType<typeof createApp>;
 
     beforeEach(() => {
-        const repository = new InMemoryPreferencesRepository();
-        const resolver = new StandInClientResolver();
+        const repository = new PreferencesRepositoryMock();
+        const resolver = new ClientResolverMock();
         app = createApp(repository, resolver);
     });
 
@@ -137,7 +137,7 @@ describe('preferences API', () => {
             delete: fail,
             ready: () => Promise.resolve(false),
         };
-        const resolver = new StandInClientResolver();
+        const resolver = new ClientResolverMock();
         app = createApp(unavailable, resolver);
 
         const originalError = console.error;
@@ -160,7 +160,7 @@ describe('preferences API', () => {
             delete: fail,
             ready: () => Promise.resolve(false),
         };
-        const resolver = new StandInClientResolver();
+        const resolver = new ClientResolverMock();
         app = createApp(failing, resolver);
 
         const originalError = console.error;
