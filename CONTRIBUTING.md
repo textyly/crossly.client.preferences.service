@@ -103,7 +103,7 @@ These touch several folders.
 ## Before a pull request
 
 - `npm test`, the unit tests, passes. It needs nothing running.
-- For database changes, `npm run test:integration` passes too. It starts its own database, so Docker must be running.
+- For database changes, `npm run test:integration` passes too. It starts its own database and Auth service, so Docker must be running.
 - Every document and skill that your change affects is updated.
 - The pull request goes to `main`, and every merge to `main` goes to production.
 

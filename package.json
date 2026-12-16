@@ -14,7 +14,7 @@
     "setup": "npm run env && npm run services && npm run build",
     "env": "node -e \"const fs = require('node:fs'); if (!fs.existsSync('.env')) fs.copyFileSync('.env.example', '.env')\"",
     "services": "docker compose up -d --wait",
-    "services:test": "docker compose up -d --wait test-database",
+    "services:test": "docker compose up -d --wait test-database test-auth",
     "setup:integration-tests": "npm run services:test && npm run build:all",
     "precompile:tests": "node -e \"require('node:fs').rmSync('dist-tests', { recursive: true, force: true })\" && npm run build:contracts",
     "compile:tests": "tsc --version && tsc -p tsconfig.test.json",
@@ -43,7 +43,7 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@textyly/crossly-client-auth-contracts": "^0.0.2",
+    "@textyly/crossly-client-auth-contracts": "^0.1.0",
     "@types/chai": "^5.0.0",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
