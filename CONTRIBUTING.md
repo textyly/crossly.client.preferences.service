@@ -53,7 +53,7 @@ Put a new object or a result in its own variable, then pass the variable. Do not
 Fine inside the brackets: a callback, `.bind(this)`, a call with no arguments such as `express.json()`, and plain strings and numbers.
 
 ```ts
-const repository = new PostgresPreferencesRepository(pool);
+const repository = new PostgresPreferencesRepository(database);
 const resolver = new AuthClientResolver(config.auth);
 const app = createApp(repository, resolver);
 ```
@@ -90,7 +90,7 @@ These touch several folders.
 1. Name it in `src/config/consts.ts` and in the type of the part that uses it, then read and check it in [`src/config/`](src/config/README.md).
 2. Add it to `.env.example` with a value that works for development.
 3. If it is not secret, add it to `deploy/config.env`. If it is, hide it in `src/config/logConfig.ts`.
-4. Expect it in `tests/unit/config.test.ts`. CI reads `deploy/config.env`, so a private setting is the only one to add in `.github/workflows/ci.yml`.
+4. Expect it in `tests/unit/config/config.test.ts`. CI reads `deploy/config.env`, so a private setting is the only one to add in `.github/workflows/ci.yml`.
 
 **Change what the API exchanges**
 1. Edit `contracts/src/index.ts`.
