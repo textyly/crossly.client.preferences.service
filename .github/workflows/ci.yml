@@ -84,7 +84,7 @@ jobs:
           docker run -d --name crossly-auth --network smoke node:26-alpine node -e "$AUTH_STAND_IN"
 
           start() {
-            docker run -d --name "$1" --network smoke --restart on-failure -p "$2:8080" \
+            docker run -d --name "$1" --network smoke --restart on-failure -p "$2:8080" --read-only \
               --env-file deploy/config.env \
               -e DATABASE_URL=postgres://preferences:smoke@postgres:5432/preferences \
               crossly-preferences:smoke
