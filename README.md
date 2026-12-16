@@ -27,10 +27,12 @@ In VS Code, press **F5** instead. F5 runs the configuration selected in the **Ru
 Both do these first, by themselves:
 
 - copy `.env.example` to `.env`, unless you already have a `.env`
-- start what the service needs from `compose.yaml`: today its database, on port 25002
+- start what the service needs from `compose.yaml`: its database on port 25002, and the Auth service on port 5001
 - install the packages and build
 
-`http://localhost:5002/health` answers when the service is up. Reading or saving preferences also needs the Auth service, see [`src/controllers/`](src/controllers/README.md).
+`http://localhost:5002/health` answers when the service is up. To save and read preferences, see [`src/controllers/`](src/controllers/README.md).
+
+To run Auth from its own source instead, stop the one started here with `docker compose stop auth`.
 
 To stop what was started, run `docker compose stop`. To delete it with its data, run `docker compose down -v`.
 
