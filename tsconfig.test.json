@@ -5,9 +5,6 @@
     "moduleResolution": "bundler",
     "outDir": "./dist-tests",
     "rootDir": "./",
-    "paths": {
-      "@textyly/crossly-client-preferences-contracts": ["./contracts/dist/index.d.ts"]
-    },
     "strict": true,
     "sourceMap": true,
     "inlineSources": true,
