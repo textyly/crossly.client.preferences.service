@@ -34,7 +34,7 @@ These need no session, and the deployment does not route them from outside.
 Every preferences route needs a session from the [Auth service](https://github.com/textyly/crossly.client.auth.service), which `npm start` and F5 run on port 5001. Then in PowerShell:
 
 ```
-Invoke-RestMethod -Method Post http://localhost:5001/api/v1/auth/session -SessionVariable session
+Invoke-RestMethod -Method Post http://localhost:5001/api/v1/auth/login -SessionVariable session
 Invoke-RestMethod -Method Put http://localhost:5002/api/v1/preferences -WebSession $session -ContentType 'application/json' -Body '{"theme":"dark"}'
 Invoke-RestMethod http://localhost:5002/api/v1/preferences -WebSession $session
 ```
